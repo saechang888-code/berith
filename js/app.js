@@ -261,20 +261,21 @@
     return { key: `${b.code}:${chap}:${mode}`, ck: `${b.code}:${chap}`, lines: lines.length > 1 ? lines : [], ready: !!data && (!wantEasy || !!ezData), easy: wantEasy };
   }
   // 멈춘 자리: { k: '책:장', n: 절 } — 멈췄다가 다시 누르면 그 절부터 이어 읽는다. 절 단추를 누르면 그 절이 시작 자리가 된다.
-  // 반복: 한 장(지금 장만 되풀이) · 두 장(두 장을 번갈아) · 현재 성경(그 책을 끝까지 읽고 1장부터 다시)
-  const REPEATS = [['one', '한 장 반복'], ['two', '두 장 반복'], ['book', '현재 성경 반복']];
-  function ttsPair(b, chap) {   // 두 장 반복의 짝: 오늘 읽을 두 장 안에 있으면 그 두 장, 아니면 지금 장과 다음 장
-    const p = tts.pair; if (p && p.k === b.code && (chap === p.a || chap === p.b)) return p;
+  // 반복: 한 장(지금 장만 되풀이) · 두 장 · 세 장(그 묶음을 차례로 되풀이) · 현재 성경(그 책을 끝까지 읽고 1장부터 다시)
+  const REPEATS = [['one', '한 장 반복'], ['two', '두 장 반복'], ['three', '세 장 반복'], ['book', '현재 성경 반복']];
+  const GROUP = { two: 2, three: 3 };
+  function ttsPair(b, chap, n) {   // 두 장·세 장 반복의 묶음: 오늘 읽을 말씀이 꼭 그만큼이고 그 안에 있으면 그 장들, 아니면 지금 장부터 (책 끝에서는 마지막 장들)
+    const p = tts.pair; if (p && p.k === b.code && p.n === n && chap >= p.a && chap <= p.b) return p;
     const t = D.today; let a = chap;
-    if (t && String(t.book).toLowerCase() === b.code && t.end - t.start === 1 && chap >= t.start && chap <= t.end) a = t.start;
-    else if (chap === b.n && b.n > 1) a = chap - 1;
-    return (tts.pair = { k: b.code, a, b: Math.min(a + 1, b.n) });
+    if (t && String(t.book).toLowerCase() === b.code && t.end - t.start === n - 1 && chap >= t.start && chap <= t.end) a = t.start;
+    else if (chap + n - 1 > b.n) a = Math.max(1, b.n - n + 1);
+    return (tts.pair = { k: b.code, n, a, b: Math.min(a + n - 1, b.n) });
   }
   function ttsAfter() {   // 한 장을 다 읽은 뒤 이어 읽을 장 (없으면 0)
     const mode = store.get('ttsRep', 'off'), [code, c] = tts.key.split(':'), chap = Number(c), b = BOOKS.find(x => x.code === code);
     if (!b || mode === 'off') return 0;
     if (mode === 'one') return chap;
-    if (mode === 'two') { const p = ttsPair(b, chap); return chap === p.a ? p.b : p.a; }
+    if (GROUP[mode]) { const p = ttsPair(b, chap, GROUP[mode]); return chap < p.b ? chap + 1 : p.a; }
     return chap < b.n ? chap + 1 : 1;
   }
   function ttsPos(ck) { const p = store.get('ttsPos', null); return p && p.k === ck && p.n > 1 ? p.n : 0; }
@@ -554,8 +555,8 @@
       const mode = rel.dataset.ttsrep === store.get('ttsRep', 'off') ? 'off' : rel.dataset.ttsrep;
       store.set('ttsRep', mode); tts.pair = null;
       document.querySelectorAll('[data-ttsrep]').forEach(x => { const on = x.dataset.ttsrep === mode; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-      const { b, chap } = bibleSpot(), u = b.code === 'psa' ? '편' : '장', p = mode === 'two' ? ttsPair(b, chap) : null;
-      toast(mode === 'one' ? `${chap}${u}을 되풀이해서 읽습니다` : mode === 'two' ? (p.a === p.b ? `${p.a}${u}을 되풀이해서 읽습니다` : `${p.a}${u}과 ${p.b}${u}을 번갈아 되풀이해서 읽습니다`) : mode === 'book' ? `${b.name} 전체를 되풀이해서 읽습니다` : '반복을 껐습니다');
+      const { b, chap } = bibleSpot(), u = b.code === 'psa' ? '편' : '장', p = GROUP[mode] ? ttsPair(b, chap, GROUP[mode]) : null;
+      toast(mode === 'one' ? `${chap}${u}을 되풀이해서 읽습니다` : p ? (p.a === p.b ? `${p.a}${u}을 되풀이해서 읽습니다` : p.b - p.a === 1 ? `${p.a}${u}과 ${p.b}${u}을 번갈아 되풀이해서 읽습니다` : `${p.a}${u}부터 ${p.b}${u}까지 되풀이해서 읽습니다`) : mode === 'book' ? `${b.name} 전체를 되풀이해서 읽습니다` : '반복을 껐습니다');
       if (mode !== 'off' && !tts.on) ttsStart(true);
       return;
     }
