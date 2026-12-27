@@ -245,6 +245,10 @@
   // 자동 읽기(기본 꺼짐)를 켜 두면 성경 장을 열 때마다 바로 읽기 시작한다.
   const synth = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
   const tts = { on: false, q: [], i: 0, key: '', autoKey: '', run: 0, u: null };
+  function sinoNum(n) {   // 16 → 십육, 150 → 백오십 (장 수를 '열여섯'이 아니라 '십육'으로 읽게 한다)
+    const d = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], h = Math.floor(n / 100), t = Math.floor(n % 100 / 10);
+    return (h ? (h > 1 ? d[h] : '') + '백' : '') + (t ? (t > 1 ? d[t] : '') + '십' : '') + d[n % 10];
+  }
   function ttsSource() {   // 지금 펼친 장에서 읽을 글
     const { b, chap, view } = bibleSpot();
     if (view !== 'read') return { key: '', lines: [], ready: false, easy: false };
@@ -252,7 +256,7 @@
     const data = bibleCache[b.code], ezData = bibleCache['easy:' + b.code];
     const vs = data ? data.chapters[chap - 1] || [] : [];
     const wantEasy = mode !== 'krv', ez = wantEasy && ezData ? ezData.chapters[chap - 1] || [] : [];
-    const lines = [{ n: 0, text: `${b.name} ${chap}장` }];
+    const lines = [{ n: 0, text: `${b.name} ${sinoNum(chap)}장` }];   // 십육장처럼 한자어 수로 읽는다
     vs.forEach((t, k) => { const text = String(ez[k] || t || '').trim(); if (text) lines.push({ n: k + 1, text }); });
     return { key: `${b.code}:${chap}:${mode}`, lines: lines.length > 1 ? lines : [], ready: !!data && (!wantEasy || !!ezData), easy: wantEasy };
   }
