@@ -30,7 +30,7 @@
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     bible: '<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 7v7M8.5 9.5h5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
-    stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>'
+    pause: '<rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/>'
   };
   const ico = (n, color, size) => `<svg class="icon" width="${size || 22}" height="${size || 22}" viewBox="0 0 24 24" fill="none" stroke="${color || 'currentColor'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
@@ -271,7 +271,7 @@
       </div>`;
   }
   function ttsLabel() {
-    if (tts.on) return `${ico('stop', '#11281A', 18)}읽기 멈춤`;
+    if (tts.on) return `${ico('pause', '#11281A', 18)}일시정지`;
     const src = ttsSource(), n = ttsPos(src.ck);
     return `${ico('play', '#11281A', 18)}${n ? `${n}절부터 이어 듣기` : src.easy ? '오늘의 말로 듣기' : '개역한글 듣기'}`;
   }
