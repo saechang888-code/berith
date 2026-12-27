@@ -251,15 +251,17 @@
   }
   function ttsSource() {   // 지금 펼친 장에서 읽을 글
     const { b, chap, view } = bibleSpot();
-    if (view !== 'read') return { key: '', lines: [], ready: false, easy: false };
+    if (view !== 'read') return { key: '', ck: '', lines: [], ready: false, easy: false };
     const hasEasy = EASY_BOOKS.includes(b.code), mode = hasEasy ? store.get('bmode', 'both') : 'krv';
     const data = bibleCache[b.code], ezData = bibleCache['easy:' + b.code];
     const vs = data ? data.chapters[chap - 1] || [] : [];
     const wantEasy = mode !== 'krv', ez = wantEasy && ezData ? ezData.chapters[chap - 1] || [] : [];
     const lines = [{ n: 0, text: `${b.name} ${sinoNum(chap)}${b.code === 'psa' ? '편' : '장'}` }];   // 십육장처럼 한자어 수로 읽는다 (시편은 '편')
     vs.forEach((t, k) => { const text = String(ez[k] || t || '').trim(); if (text) lines.push({ n: k + 1, text }); });
-    return { key: `${b.code}:${chap}:${mode}`, lines: lines.length > 1 ? lines : [], ready: !!data && (!wantEasy || !!ezData), easy: wantEasy };
+    return { key: `${b.code}:${chap}:${mode}`, ck: `${b.code}:${chap}`, lines: lines.length > 1 ? lines : [], ready: !!data && (!wantEasy || !!ezData), easy: wantEasy };
   }
+  // 멈춘 자리: { k: '책:장', n: 절 } — 멈췄다가 다시 누르면 그 절부터 이어 읽는다. 절 단추를 누르면 그 절이 시작 자리가 된다.
+  function ttsPos(ck) { const p = store.get('ttsPos', null); return p && p.k === ck && p.n > 1 ? p.n : 0; }
   function ttsBar() {
     if (!synth) return '<span class="muted" style="font-size:12px">이 기기에서는 음성으로 읽어 주기를 쓸 수 없습니다.</span>';
     const auto = store.get('autoRead', false);
@@ -270,7 +272,8 @@
   }
   function ttsLabel() {
     if (tts.on) return `${ico('stop', '#11281A', 18)}읽기 멈춤`;
-    return `${ico('play', '#11281A', 18)}${ttsSource().easy ? '오늘의 말로 듣기' : '개역한글 듣기'}`;
+    const src = ttsSource(), n = ttsPos(src.ck);
+    return `${ico('play', '#11281A', 18)}${n ? `${n}절부터 이어 듣기` : src.easy ? '오늘의 말로 듣기' : '개역한글 듣기'}`;
   }
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
     const btn = document.getElementById('ttsbtn');
@@ -279,13 +282,14 @@
     document.querySelectorAll('article p[id]').forEach(p => { const on = cur && p.id === 'v' + cur; p.style.outline = on ? '2px solid #9FD07A' : ''; p.style.outlineOffset = on ? '5px' : ''; if (on) p.style.borderRadius = '8px'; });
   }
   function ttsStop() {
+    if (tts.on && tts.q[tts.i]) store.set('ttsPos', { k: tts.key.split(':').slice(0, 2).join(':'), n: tts.q[tts.i].n });   // 읽던 절을 기억해 둔다
     tts.on = false; tts.q = []; tts.run++;
     if (synth) synth.cancel();
     ttsPaint();
   }
   function ttsNext() {
     if (!tts.on) return;
-    if (tts.i >= tts.q.length) { tts.on = false; ttsPaint(); return; }   // 한 장을 다 읽었다
+    if (tts.i >= tts.q.length) { tts.on = false; store.set('ttsPos', null); ttsPaint(); return; }   // 한 장을 다 읽었다
     const run = tts.run, line = tts.q[tts.i], u = new SpeechSynthesisUtterance(line.text);
     u.lang = 'ko-KR'; u.rate = 0.9;
     u.onend = () => { if (tts.run !== run) return; tts.i++; ttsNext(); };
@@ -303,6 +307,7 @@
     if (!synth) return;
     const src = ttsSource();
     if (!src.lines.length || (!manual && !src.ready)) { if (manual) toast('말씀을 불러오는 중입니다'); return; }
+    if (!fromVerse) fromVerse = ttsPos(src.ck);   // 멈춘 자리가 있으면 거기서부터
     synth.cancel();
     tts.run++; tts.on = true; tts.q = src.lines; tts.key = src.key;
     tts.i = fromVerse ? Math.max(0, src.lines.findIndex(l => l.n >= fromVerse)) : 0;
@@ -531,6 +536,7 @@
         document.querySelectorAll('article p[id]').forEach(p => { const on = p.id === 'v' + d.bverse; p.style.background = on ? 'var(--mark)' : ''; p.style.margin = on ? '0 -10px' : '0'; p.style.padding = on ? '6px 10px' : ''; p.style.borderRadius = on ? '8px' : ''; });
         const t = document.getElementById('v' + d.bverse); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (tts.on) ttsStart(true, Number(d.bverse));   // 읽는 중이면 그 절부터 이어 읽는다
+        else if (synth) { store.set('ttsPos', { k: ttsSource().ck, n: Number(d.bverse) }); ttsPaint(); }   // 아니면 그 절을 시작 자리로 삼는다
         return;
       }
       if (d.bnt) setBible({ nt: d.bnt === '1' });
