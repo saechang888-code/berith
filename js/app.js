@@ -230,7 +230,7 @@
       ${ttsBar()}
       ${vs.length ? `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch" aria-label="절로 가기">${vs.map((_, k) => `<button data-bverse="${k + 1}" style="flex-shrink:0;min-width:40px;height:36px;border-radius:18px;border:1px solid rgba(238,244,234,.16);background:${k + 1 === verse ? 'var(--accent)' : 'none'};color:${k + 1 === verse ? 'var(--bg)' : 'var(--soft)'};font-size:13px">${k + 1}절</button>`).join('')}</div>` : ''}
       <article style="display:flex;flex-direction:column;gap:12px;padding:22px 20px;border-radius:18px;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.9">
-        ${data ? vs.map((t, k) => `<p id="v${k + 1}" style="margin:0;${k + 1 === verse ? 'background:var(--mark);margin:0 -10px;padding:6px 10px;border-radius:8px' : ''}"><sup style="font-family:var(--sans);font-size:11px;color:var(--deep);margin-right:6px;font-weight:700">${k + 1}</sup>${verseHtml(t, k)}</p>`).join('') : '<p class="muted" style="margin:0">불러오는 중입니다…</p>'}
+        ${data ? vs.map((t, k) => `<p id="v${k + 1}" style="margin:0;cursor:pointer;${k + 1 === verse ? 'background:var(--mark);margin:0 -10px;padding:6px 10px;border-radius:8px' : ''}"><sup style="font-family:var(--sans);font-size:11px;color:var(--deep);margin-right:6px;font-weight:700">${k + 1}</sup>${verseHtml(t, k)}</p>`).join('') : '<p class="muted" style="margin:0">불러오는 중입니다…</p>'}
       </article>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <button data-bmove="-1" class="btn btn-ghost" style="min-height:48px">${ico('back', '#EEF4EA', 16)}앞 장</button>
@@ -550,6 +550,8 @@
   }
 
   document.addEventListener('click', e => {
+    const pv = synth && e.target.closest('article p[id^="v"]');
+    if (pv) { ttsStart(true, Number(pv.id.slice(1))); return; }   // 본문의 절을 누르면 그 절부터 읽는다
     const rel = e.target.closest('[data-ttsrep]');
     if (rel) {   // 반복 고르기: 같은 것을 다시 누르면 끈다. 켜면 바로 읽기 시작한다.
       const mode = rel.dataset.ttsrep === store.get('ttsRep', 'off') ? 'off' : rel.dataset.ttsrep;
