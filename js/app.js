@@ -230,7 +230,7 @@
       ${ttsBar()}
       ${vs.length ? `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch" aria-label="절로 가기">${vs.map((_, k) => `<button data-bverse="${k + 1}" style="flex-shrink:0;min-width:40px;height:36px;border-radius:18px;border:1px solid rgba(238,244,234,.16);background:${k + 1 === verse ? 'var(--accent)' : 'none'};color:${k + 1 === verse ? 'var(--bg)' : 'var(--soft)'};font-size:13px">${k + 1}절</button>`).join('')}</div>` : ''}
       <article style="display:flex;flex-direction:column;gap:12px;padding:22px 20px;border-radius:18px;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.9">
-        ${data ? vs.map((t, k) => `<p id="v${k + 1}" style="margin:0;cursor:pointer;${k + 1 === verse ? 'background:var(--mark);margin:0 -10px;padding:6px 10px;border-radius:8px' : ''}"><sup style="font-family:var(--sans);font-size:11px;color:var(--deep);margin-right:6px;font-weight:700">${k + 1}</sup>${verseHtml(t, k)}</p>`).join('') : '<p class="muted" style="margin:0">불러오는 중입니다…</p>'}
+        ${data ? vs.map((t, k) => `<p id="v${k + 1}" style="margin:0;cursor:pointer"><sup style="font-family:var(--sans);font-size:11px;color:var(--deep);margin-right:6px;font-weight:700">${k + 1}</sup>${verseHtml(t, k)}</p>`).join('') : '<p class="muted" style="margin:0">불러오는 중입니다…</p>'}
       </article>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <button data-bmove="-1" class="btn btn-ghost" style="min-height:48px">${ico('back', '#EEF4EA', 16)}앞 장</button>
@@ -578,10 +578,9 @@
     if (bel) {
       const d = bel.dataset;
       if (d.bmode) { store.set('bmode', d.bmode); route(); return; }
-      if (d.bverse) {   // 절로 가기: 그 절로 내려가 표시만 한다
+      if (d.bverse) {   // 절로 가기: 그 절로 내려간다 (본문 바탕색은 바꾸지 않는다)
         setBible({ verse: Number(d.bverse) });
         document.querySelectorAll('[data-bverse]').forEach(x => { const on = x === bel; x.style.background = on ? 'var(--accent)' : 'none'; x.style.color = on ? 'var(--bg)' : 'var(--soft)'; });
-        document.querySelectorAll('article p[id]').forEach(p => { const on = p.id === 'v' + d.bverse; p.style.background = on ? 'var(--mark)' : ''; p.style.margin = on ? '0 -10px' : '0'; p.style.padding = on ? '6px 10px' : ''; p.style.borderRadius = on ? '8px' : ''; });
         const t = document.getElementById('v' + d.bverse); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if (tts.on) ttsStart(true, Number(d.bverse));   // 읽는 중이면 그 절부터 이어 읽는다
         else if (synth) { store.set('ttsPos', { k: ttsSource().ck, n: Number(d.bverse) }); ttsPaint(); }   // 아니면 그 절을 시작 자리로 삼는다
