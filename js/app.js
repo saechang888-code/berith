@@ -285,7 +285,7 @@
     // 여섯 단추를 세 칸씩 두 줄에 맞춘다 (좁은 화면에서는 글자가 조금 작아진다)
     const fit = 'height:42px;padding:0 4px;font-size:clamp(11px,3.4vw,13px);white-space:nowrap;overflow:hidden';
     return `<div role="group" aria-label="읽기 메뉴" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
-        <button id="ttsbtn" class="chip" style="${fit};border-color:transparent;background:var(--deep);color:#fff;font-weight:700">${ttsLabel()}</button>
+        <button id="ttsbtn" class="chip${tts.on ? ' on' : ''}" style="${fit}" aria-pressed="${tts.on}">${ttsLabel()}</button>
         ${REPEATS.map(([v, n]) => `<button data-ttsrep="${v}" class="chip${v === mode ? ' on' : ''}" style="${fit}" aria-pressed="${v === mode}">${n}</button>`).join('')}
         <button id="ttsauto" role="switch" aria-checked="${auto}" class="chip${auto ? ' on' : ''}" style="${fit}">자동읽기</button>
       </div>`;
@@ -296,6 +296,8 @@
   }
   function ttsLabel() { return '읽어주기'; }   // 위쪽 '읽어주기'는 펼친 장을 처음부터 읽는다. 이어 읽기·일시정지는 떠 있는 ▶·⏸ 단추가 맡는다.
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
+    const btn = document.getElementById('ttsbtn');   // 읽는 동안에만 켜진 색
+    if (btn) { btn.classList.toggle('on', tts.on); btn.setAttribute('aria-pressed', tts.on); }
     const fab = document.getElementById('ttsfab');
     if (fab) { fab.innerHTML = ico(tts.on ? 'pause' : 'play', '#11281A', 28); fab.setAttribute('aria-label', tts.on ? '일시정지' : '말씀 듣기'); }
     const cur = tts.on && tts.q[tts.i] ? tts.q[tts.i].n : 0;
@@ -561,7 +563,7 @@
     }
     const tel = e.target.closest('#ttsbtn,#ttsfab,#ttsauto');
     if (tel) {
-      if (tel.id === 'ttsbtn') { ttsStart(true, 0, true); window.scrollTo(0, 0); return; }   // 읽어주기: 펼친 장의 처음부터
+      if (tel.id === 'ttsbtn') { if (tts.on) ttsStop(); else { ttsStart(true, 0, true); window.scrollTo(0, 0); } return; }   // 읽어주기: 펼친 장의 처음부터 (읽는 중에 누르면 끈다)
       if (tel.id === 'ttsfab') { if (tts.on) ttsStop(); else ttsStart(true); return; }   // ▶·⏸: 일시정지, 멈춘 절부터 이어 읽기
       const on = !store.get('autoRead', false);   // 자동 읽기 켜기·끄기
       store.set('autoRead', on); tts.autoKey = '';
