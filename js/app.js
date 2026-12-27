@@ -296,8 +296,7 @@
   }
   function ttsLabel() {
     if (tts.on) return `${ico('pause', '#fff', 16)}일시정지`;
-    const n = ttsPos(ttsSource().ck);
-    return `${ico('play', '#fff', 16)}${n ? `${n}절부터` : '읽어주기'}`;
+    return `${ico('play', '#fff', 16)}읽어주기`;   // 멈춘 자리가 있어도 이름은 늘 '읽어주기' (누르면 멈춘 절부터 이어 읽는다)
   }
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
     const btn = document.getElementById('ttsbtn');
