@@ -29,7 +29,8 @@
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
-    bible: '<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 7v7M8.5 9.5h5"/>', plus: '<path d="M12 5v14M5 12h14"/>'
+    bible: '<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 7v7M8.5 9.5h5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>'
   };
   const ico = (n, color, size) => `<svg class="icon" width="${size || 22}" height="${size || 22}" viewBox="0 0 24 24" fill="none" stroke="${color || 'currentColor'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
@@ -226,6 +227,7 @@
       ${others}
       ${hasEasy ? `<div class="chips" role="tablist" aria-label="보는 방식">${[['both', '함께 보기'], ['krv', '개역한글'], ['easy', '오늘의 말로']].map(([m, n]) => chip(m === mode, `data-bmode="${m}" role="tab" aria-selected="${m === mode}"`, n)).join('')}</div>
       ${mode !== 'krv' ? '<span class="muted" style="font-size:11px;margin-top:-6px">오늘의 말로 풀어 읽기 — 성경 번역이 아니라, 개역한글을 오늘의 말로 풀어 이해를 돕는 글이에요.</span>' : ''}` : ''}
+      ${ttsBar()}
       ${vs.length ? `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch" aria-label="절로 가기">${vs.map((_, k) => `<button data-bverse="${k + 1}" style="flex-shrink:0;min-width:40px;height:36px;border-radius:18px;border:1px solid rgba(238,244,234,.16);background:${k + 1 === verse ? 'var(--accent)' : 'none'};color:${k + 1 === verse ? 'var(--bg)' : 'var(--soft)'};font-size:13px">${k + 1}절</button>`).join('')}</div>` : ''}
       <article style="display:flex;flex-direction:column;gap:12px;padding:22px 20px;border-radius:18px;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.9">
         ${data ? vs.map((t, k) => `<p id="v${k + 1}" style="margin:0;${k + 1 === verse ? 'background:var(--mark);margin:0 -10px;padding:6px 10px;border-radius:8px' : ''}"><sup style="font-family:var(--sans);font-size:11px;color:var(--deep);margin-right:6px;font-weight:700">${k + 1}</sup>${verseHtml(t, k)}</p>`).join('') : '<p class="muted" style="margin:0">불러오는 중입니다…</p>'}
@@ -237,6 +239,80 @@
       <span class="muted" style="font-size:11px;text-align:center">개역한글판(1961) · 대한성서공회 · 저작권 보호기간 만료</span>
     </main>${tabbar('bible')}`;
   }
+
+  // ---------- 성경 음성 읽기: 휴대폰에 들어 있는 글자 읽어 주기(TTS)로 한 절씩 읽는다 ----------
+  // 「오늘의 말로」가 보이는 방식(함께 보기·오늘의 말로)이면 오늘의 말로를, 개역한글만 볼 때는 개역한글을 읽는다.
+  // 자동 읽기(기본 꺼짐)를 켜 두면 성경 장을 열 때마다 바로 읽기 시작한다.
+  const synth = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
+  const tts = { on: false, q: [], i: 0, key: '', autoKey: '', run: 0, u: null };
+  function ttsSource() {   // 지금 펼친 장에서 읽을 글
+    const { b, chap, view } = bibleSpot();
+    if (view !== 'read') return { key: '', lines: [], ready: false, easy: false };
+    const hasEasy = EASY_BOOKS.includes(b.code), mode = hasEasy ? store.get('bmode', 'both') : 'krv';
+    const data = bibleCache[b.code], ezData = bibleCache['easy:' + b.code];
+    const vs = data ? data.chapters[chap - 1] || [] : [];
+    const wantEasy = mode !== 'krv', ez = wantEasy && ezData ? ezData.chapters[chap - 1] || [] : [];
+    const lines = [{ n: 0, text: `${b.name} ${chap}장` }];
+    vs.forEach((t, k) => { const text = String(ez[k] || t || '').trim(); if (text) lines.push({ n: k + 1, text }); });
+    return { key: `${b.code}:${chap}:${mode}`, lines: lines.length > 1 ? lines : [], ready: !!data && (!wantEasy || !!ezData), easy: wantEasy };
+  }
+  function ttsBar() {
+    if (!synth) return '<span class="muted" style="font-size:12px">이 기기에서는 음성으로 읽어 주기를 쓸 수 없습니다.</span>';
+    const auto = store.get('autoRead', false);
+    return `<div style="display:flex;gap:8px;align-items:center">
+        <button id="ttsbtn" class="btn btn-primary" style="flex:1;min-height:46px;font-size:14px" aria-pressed="${tts.on}">${ttsLabel()}</button>
+        <button id="ttsauto" role="switch" aria-checked="${auto}" class="chip${auto ? ' on' : ''}" style="height:46px;flex-shrink:0">자동 읽기 ${auto ? '켜짐' : '꺼짐'}</button>
+      </div>`;
+  }
+  function ttsLabel() {
+    if (tts.on) return `${ico('stop', '#11281A', 18)}읽기 멈춤`;
+    return `${ico('play', '#11281A', 18)}${ttsSource().easy ? '오늘의 말로 듣기' : '개역한글 듣기'}`;
+  }
+  function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
+    const btn = document.getElementById('ttsbtn');
+    if (btn) { btn.innerHTML = ttsLabel(); btn.setAttribute('aria-pressed', tts.on); }
+    const cur = tts.on && tts.q[tts.i] ? tts.q[tts.i].n : 0;
+    document.querySelectorAll('article p[id]').forEach(p => { const on = cur && p.id === 'v' + cur; p.style.outline = on ? '2px solid #9FD07A' : ''; p.style.outlineOffset = on ? '5px' : ''; if (on) p.style.borderRadius = '8px'; });
+  }
+  function ttsStop() {
+    tts.on = false; tts.q = []; tts.run++;
+    if (synth) synth.cancel();
+    ttsPaint();
+  }
+  function ttsNext() {
+    if (!tts.on) return;
+    if (tts.i >= tts.q.length) { tts.on = false; ttsPaint(); return; }   // 한 장을 다 읽었다
+    const run = tts.run, line = tts.q[tts.i], u = new SpeechSynthesisUtterance(line.text);
+    u.lang = 'ko-KR'; u.rate = 0.9;
+    u.onend = () => { if (tts.run !== run) return; tts.i++; ttsNext(); };
+    u.onerror = e => {
+      if (tts.run !== run || e.error === 'interrupted' || e.error === 'canceled') return;
+      tts.on = false; ttsPaint();
+      toast(e.error === 'not-allowed' ? '듣기 단추를 눌러 주세요' : '음성으로 읽지 못했습니다. 휴대폰의 글자 읽어 주기(TTS) 설정을 확인해 주세요');
+    };
+    tts.u = u;   // 읽는 도중 지워지지 않게 붙들어 둔다
+    ttsPaint();
+    if (line.n) { const p = document.getElementById('v' + line.n); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    synth.speak(u);
+  }
+  function ttsStart(manual, fromVerse) {
+    if (!synth) return;
+    const src = ttsSource();
+    if (!src.lines.length || (!manual && !src.ready)) { if (manual) toast('말씀을 불러오는 중입니다'); return; }
+    synth.cancel();
+    tts.run++; tts.on = true; tts.q = src.lines; tts.key = src.key;
+    tts.i = fromVerse ? Math.max(0, src.lines.findIndex(l => l.n >= fromVerse)) : 0;
+    ttsNext();
+  }
+  function ttsSync(onBible) {   // 화면이 바뀔 때마다: 다른 곳으로 가면 멈추고, 자동 읽기가 켜져 있으면 새 장을 읽기 시작한다
+    if (!synth) return;
+    const src = onBible ? ttsSource() : { key: '' };
+    if (tts.on && tts.key !== src.key) ttsStop();
+    if (!src.key) { tts.autoKey = ''; return; }
+    if (tts.on) { ttsPaint(); return; }
+    if (store.get('autoRead', false) && tts.autoKey !== src.key && src.ready && src.lines.length) { tts.autoKey = src.key; ttsStart(false); }
+  }
+  if (synth) window.addEventListener('pagehide', () => synth.cancel());
 
   // ---------- 일정: 달력 + 나의 베리트 예배 기록 + 내 일정 ----------
   // 그날 '베리트 예배'를 드린 것으로 치는 때: 말씀 영상을 70% 넘게 봤거나, 그날 나의 베리트를 하나라도 썼을 때
@@ -428,9 +504,19 @@
       : a === 'church' ? (b ? viewChurch(b) : viewChurches()) : viewHome();
     document.querySelector('meta[name=theme-color]').content = document.body.classList.contains('paper') ? '#F2F8EC' : '#11281A';
     window.scrollTo(0, 0);
+    ttsSync(a === 'bible');
   }
 
   document.addEventListener('click', e => {
+    const tel = e.target.closest('#ttsbtn,#ttsauto');
+    if (tel) {
+      if (tel.id === 'ttsbtn') { if (tts.on) ttsStop(); else ttsStart(true); return; }
+      const on = !store.get('autoRead', false);   // 자동 읽기 켜기·끄기
+      store.set('autoRead', on); tts.autoKey = '';
+      if (!on) ttsStop();
+      toast(on ? '자동 읽기를 켰습니다 · 성경을 열면 바로 읽어 드려요' : '자동 읽기를 껐습니다');
+      route(); return;
+    }
     const bel = e.target.closest('[data-bmove],[data-bnt],[data-bbook],[data-bchap],[data-bview],[data-bverse],[data-bmode]');
     if (bel) {
       const d = bel.dataset;
@@ -440,6 +526,7 @@
         document.querySelectorAll('[data-bverse]').forEach(x => { const on = x === bel; x.style.background = on ? 'var(--accent)' : 'none'; x.style.color = on ? 'var(--bg)' : 'var(--soft)'; });
         document.querySelectorAll('article p[id]').forEach(p => { const on = p.id === 'v' + d.bverse; p.style.background = on ? 'var(--mark)' : ''; p.style.margin = on ? '0 -10px' : '0'; p.style.padding = on ? '6px 10px' : ''; p.style.borderRadius = on ? '8px' : ''; });
         const t = document.getElementById('v' + d.bverse); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (tts.on) ttsStart(true, Number(d.bverse));   // 읽는 중이면 그 절부터 이어 읽는다
         return;
       }
       if (d.bnt) setBible({ nt: d.bnt === '1' });
