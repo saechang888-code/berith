@@ -244,7 +244,7 @@
   // 「오늘의 말로」가 보이는 방식(함께 보기·오늘의 말로)이면 오늘의 말로를, 개역한글만 볼 때는 개역한글을 읽는다.
   // 자동 읽기(기본 꺼짐)를 켜 두면 성경 장을 열 때마다 바로 읽기 시작한다.
   const synth = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
-  const tts = { on: false, q: [], i: 0, key: '', autoKey: '', run: 0, u: null };
+  const tts = { on: false, q: [], i: 0, key: '', autoKey: '', run: 0, u: null, pair: null };
   function sinoNum(n) {   // 16 → 십육, 150 → 백오십 (장 수를 '열여섯'이 아니라 '십육'으로 읽게 한다)
     const d = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], h = Math.floor(n / 100), t = Math.floor(n % 100 / 10);
     return (h ? (h > 1 ? d[h] : '') + '백' : '') + (t ? (t > 1 ? d[t] : '') + '십' : '') + d[n % 10];
@@ -261,13 +261,30 @@
     return { key: `${b.code}:${chap}:${mode}`, ck: `${b.code}:${chap}`, lines: lines.length > 1 ? lines : [], ready: !!data && (!wantEasy || !!ezData), easy: wantEasy };
   }
   // 멈춘 자리: { k: '책:장', n: 절 } — 멈췄다가 다시 누르면 그 절부터 이어 읽는다. 절 단추를 누르면 그 절이 시작 자리가 된다.
+  // 반복: 한 장(지금 장만 되풀이) · 두 장(두 장을 번갈아) · 현재 성경(그 책을 끝까지 읽고 1장부터 다시)
+  const REPEATS = [['one', '한 장 반복'], ['two', '두 장 반복'], ['book', '현재 성경 반복']];
+  function ttsPair(b, chap) {   // 두 장 반복의 짝: 오늘 읽을 두 장 안에 있으면 그 두 장, 아니면 지금 장과 다음 장
+    const p = tts.pair; if (p && p.k === b.code && (chap === p.a || chap === p.b)) return p;
+    const t = D.today; let a = chap;
+    if (t && String(t.book).toLowerCase() === b.code && t.end - t.start === 1 && chap >= t.start && chap <= t.end) a = t.start;
+    else if (chap === b.n && b.n > 1) a = chap - 1;
+    return (tts.pair = { k: b.code, a, b: Math.min(a + 1, b.n) });
+  }
+  function ttsAfter() {   // 한 장을 다 읽은 뒤 이어 읽을 장 (없으면 0)
+    const mode = store.get('ttsRep', 'off'), [code, c] = tts.key.split(':'), chap = Number(c), b = BOOKS.find(x => x.code === code);
+    if (!b || mode === 'off') return 0;
+    if (mode === 'one') return chap;
+    if (mode === 'two') { const p = ttsPair(b, chap); return chap === p.a ? p.b : p.a; }
+    return chap < b.n ? chap + 1 : 1;
+  }
   function ttsPos(ck) { const p = store.get('ttsPos', null); return p && p.k === ck && p.n > 1 ? p.n : 0; }
   function ttsBar() {
     if (!synth) return '<span class="muted" style="font-size:12px">이 기기에서는 음성으로 읽어 주기를 쓸 수 없습니다.</span>';
-    const auto = store.get('autoRead', false);
-    return `<div style="display:flex;gap:8px;align-items:center">
-        <button id="ttsbtn" class="btn btn-primary" style="flex:1;min-height:46px;font-size:14px" aria-pressed="${tts.on}">${ttsLabel()}</button>
-        <button id="ttsauto" role="switch" aria-checked="${auto}" class="chip${auto ? ' on' : ''}" style="height:46px;flex-shrink:0">자동 읽기 ${auto ? '켜짐' : '꺼짐'}</button>
+    const auto = store.get('autoRead', false), mode = store.get('ttsRep', 'off');
+    return `<div class="chips" role="group" aria-label="읽기 메뉴">
+        <button id="ttsbtn" class="chip" style="height:42px;display:flex;align-items:center;gap:6px;border-color:transparent;background:var(--deep);color:#fff;font-weight:700" aria-pressed="${tts.on}">${ttsLabel()}</button>
+        ${REPEATS.map(([v, n]) => `<button data-ttsrep="${v}" class="chip${v === mode ? ' on' : ''}" style="height:42px" aria-pressed="${v === mode}">${n}</button>`).join('')}
+        <button id="ttsauto" role="switch" aria-checked="${auto}" class="chip${auto ? ' on' : ''}" style="height:42px">자동읽기</button>
       </div>`;
   }
   function ttsFab() {   // 본문을 내려 읽는 동안에도 손이 닿게, 본문 오른쪽 아래에 떠 있는 재생·일시정지 단추
@@ -275,9 +292,9 @@
     return `<button id="ttsfab" aria-label="${tts.on ? '일시정지' : '말씀 듣기'}" style="position:fixed;z-index:6;right:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;border:3px solid var(--deep);background:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ico(tts.on ? 'pause' : 'play', '#11281A', 28)}</button>`;
   }
   function ttsLabel() {
-    if (tts.on) return `${ico('pause', '#11281A', 18)}일시정지`;
-    const src = ttsSource(), n = ttsPos(src.ck);
-    return `${ico('play', '#11281A', 18)}${n ? `${n}절부터 이어 듣기` : src.easy ? '오늘의 말로 듣기' : '개역한글 듣기'}`;
+    if (tts.on) return `${ico('pause', '#fff', 18)}일시정지`;
+    const n = ttsPos(ttsSource().ck);
+    return `${ico('play', '#fff', 18)}${n ? `${n}절부터 읽어주기` : '읽어주기'}`;
   }
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
     const btn = document.getElementById('ttsbtn');
@@ -295,7 +312,16 @@
   }
   function ttsNext() {
     if (!tts.on) return;
-    if (tts.i >= tts.q.length) { tts.on = false; store.set('ttsPos', null); ttsPaint(); return; }   // 한 장을 다 읽었다
+    if (tts.i >= tts.q.length) {   // 한 장을 다 읽었다: 반복이 켜져 있으면 이어 읽을 장으로 간다
+      store.set('ttsPos', null);
+      const next = ttsAfter(), [code, c] = tts.key.split(':');
+      if (!next) { tts.on = false; ttsPaint(); return; }
+      if (next === Number(c)) { tts.i = 0; ttsNext(); return; }
+      tts.on = false; tts.q = [];
+      setBible({ book: code, chap: next, view: 'read', verse: 0 }); route();
+      if (!tts.on) ttsStart(true);
+      return;
+    }
     const run = tts.run, line = tts.q[tts.i], u = new SpeechSynthesisUtterance(line.text);
     u.lang = 'ko-KR'; u.rate = 0.9;
     u.onend = () => { if (tts.run !== run) return; tts.i++; ttsNext(); };
@@ -523,13 +549,23 @@
   }
 
   document.addEventListener('click', e => {
+    const rel = e.target.closest('[data-ttsrep]');
+    if (rel) {   // 반복 고르기: 같은 것을 다시 누르면 끈다. 켜면 바로 읽기 시작한다.
+      const mode = rel.dataset.ttsrep === store.get('ttsRep', 'off') ? 'off' : rel.dataset.ttsrep;
+      store.set('ttsRep', mode); tts.pair = null;
+      document.querySelectorAll('[data-ttsrep]').forEach(x => { const on = x.dataset.ttsrep === mode; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      const { b, chap } = bibleSpot(), u = b.code === 'psa' ? '편' : '장', p = mode === 'two' ? ttsPair(b, chap) : null;
+      toast(mode === 'one' ? `${chap}${u}을 되풀이해서 읽습니다` : mode === 'two' ? (p.a === p.b ? `${p.a}${u}을 되풀이해서 읽습니다` : `${p.a}${u}과 ${p.b}${u}을 번갈아 되풀이해서 읽습니다`) : mode === 'book' ? `${b.name} 전체를 되풀이해서 읽습니다` : '반복을 껐습니다');
+      if (mode !== 'off' && !tts.on) ttsStart(true);
+      return;
+    }
     const tel = e.target.closest('#ttsbtn,#ttsfab,#ttsauto');
     if (tel) {
       if (tel.id !== 'ttsauto') { if (tts.on) ttsStop(); else ttsStart(true); return; }
       const on = !store.get('autoRead', false);   // 자동 읽기 켜기·끄기
       store.set('autoRead', on); tts.autoKey = '';
       if (!on) ttsStop();
-      toast(on ? '자동 읽기를 켰습니다 · 성경을 열면 바로 읽어 드려요' : '자동 읽기를 껐습니다');
+      toast(on ? '자동읽기를 켰습니다 · 성경을 열면 바로 읽어 드려요' : '자동읽기를 껐습니다');
       route(); return;
     }
     const bel = e.target.closest('[data-bmove],[data-bnt],[data-bbook],[data-bchap],[data-bview],[data-bverse],[data-bmode]');
