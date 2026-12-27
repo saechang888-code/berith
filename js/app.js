@@ -282,10 +282,12 @@
   function ttsBar() {
     if (!synth) return '<span class="muted" style="font-size:12px">이 기기에서는 음성으로 읽어 주기를 쓸 수 없습니다.</span>';
     const auto = store.get('autoRead', false), mode = store.get('ttsRep', 'off');
-    return `<div class="chips" role="group" aria-label="읽기 메뉴">
-        <button id="ttsbtn" class="chip" style="height:42px;display:flex;align-items:center;gap:6px;border-color:transparent;background:var(--deep);color:#fff;font-weight:700" aria-pressed="${tts.on}">${ttsLabel()}</button>
-        ${REPEATS.map(([v, n]) => `<button data-ttsrep="${v}" class="chip${v === mode ? ' on' : ''}" style="height:42px" aria-pressed="${v === mode}">${n}</button>`).join('')}
-        <button id="ttsauto" role="switch" aria-checked="${auto}" class="chip${auto ? ' on' : ''}" style="height:42px">자동읽기</button>
+    // 여섯 단추를 세 칸씩 두 줄에 맞춘다 (좁은 화면에서는 글자가 조금 작아진다)
+    const fit = 'height:42px;padding:0 4px;font-size:clamp(11px,3.4vw,13px);white-space:nowrap;overflow:hidden';
+    return `<div role="group" aria-label="읽기 메뉴" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+        <button id="ttsbtn" class="chip" style="${fit};display:flex;align-items:center;justify-content:center;gap:5px;border-color:transparent;background:var(--deep);color:#fff;font-weight:700" aria-pressed="${tts.on}">${ttsLabel()}</button>
+        ${REPEATS.map(([v, n]) => `<button data-ttsrep="${v}" class="chip${v === mode ? ' on' : ''}" style="${fit}" aria-pressed="${v === mode}">${n}</button>`).join('')}
+        <button id="ttsauto" role="switch" aria-checked="${auto}" class="chip${auto ? ' on' : ''}" style="${fit}">자동읽기</button>
       </div>`;
   }
   function ttsFab() {   // 본문을 내려 읽는 동안에도 손이 닿게, 본문 오른쪽 아래에 떠 있는 재생·일시정지 단추
@@ -293,9 +295,9 @@
     return `<button id="ttsfab" aria-label="${tts.on ? '일시정지' : '말씀 듣기'}" style="position:fixed;z-index:6;right:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;border:3px solid var(--deep);background:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ico(tts.on ? 'pause' : 'play', '#11281A', 28)}</button>`;
   }
   function ttsLabel() {
-    if (tts.on) return `${ico('pause', '#fff', 18)}일시정지`;
+    if (tts.on) return `${ico('pause', '#fff', 16)}일시정지`;
     const n = ttsPos(ttsSource().ck);
-    return `${ico('play', '#fff', 18)}${n ? `${n}절부터 읽어주기` : '읽어주기'}`;
+    return `${ico('play', '#fff', 16)}${n ? `${n}절부터` : '읽어주기'}`;
   }
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
     const btn = document.getElementById('ttsbtn');
