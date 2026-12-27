@@ -272,7 +272,7 @@
   }
   function ttsFab() {   // 본문을 내려 읽는 동안에도 손이 닿게, 본문 오른쪽 아래에 떠 있는 재생·일시정지 단추
     if (!synth) return '';
-    return `<button id="ttsfab" aria-label="${tts.on ? '일시정지' : '말씀 듣기'}" style="position:fixed;z-index:6;right:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;border:0;background:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ico(tts.on ? 'pause' : 'play', '#11281A', 28)}</button>`;
+    return `<button id="ttsfab" aria-label="${tts.on ? '일시정지' : '말씀 듣기'}" style="position:fixed;z-index:6;right:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;border:3px solid var(--deep);background:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ico(tts.on ? 'pause' : 'play', '#11281A', 28)}</button>`;
   }
   function ttsLabel() {
     if (tts.on) return `${ico('pause', '#11281A', 18)}일시정지`;
