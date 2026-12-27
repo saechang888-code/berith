@@ -285,7 +285,7 @@
     // 여섯 단추를 세 칸씩 두 줄에 맞춘다 (좁은 화면에서는 글자가 조금 작아진다)
     const fit = 'height:42px;padding:0 4px;font-size:clamp(11px,3.4vw,13px);white-space:nowrap;overflow:hidden';
     return `<div role="group" aria-label="읽기 메뉴" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
-        <button id="ttsbtn" class="chip" style="${fit};display:flex;align-items:center;justify-content:center;gap:5px;border-color:transparent;background:var(--deep);color:#fff;font-weight:700" aria-pressed="${tts.on}">${ttsLabel()}</button>
+        <button id="ttsbtn" class="chip" style="${fit};border-color:transparent;background:var(--deep);color:#fff;font-weight:700">${ttsLabel()}</button>
         ${REPEATS.map(([v, n]) => `<button data-ttsrep="${v}" class="chip${v === mode ? ' on' : ''}" style="${fit}" aria-pressed="${v === mode}">${n}</button>`).join('')}
         <button id="ttsauto" role="switch" aria-checked="${auto}" class="chip${auto ? ' on' : ''}" style="${fit}">자동읽기</button>
       </div>`;
@@ -294,13 +294,8 @@
     if (!synth) return '';
     return `<button id="ttsfab" aria-label="${tts.on ? '일시정지' : '말씀 듣기'}" style="position:fixed;z-index:6;right:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;border:3px solid var(--deep);background:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ico(tts.on ? 'pause' : 'play', '#11281A', 28)}</button>`;
   }
-  function ttsLabel() {
-    if (tts.on) return `${ico('pause', '#fff', 16)}일시정지`;
-    return `${ico('play', '#fff', 16)}읽어주기`;   // 멈춘 자리가 있어도 이름은 늘 '읽어주기' (누르면 멈춘 절부터 이어 읽는다)
-  }
+  function ttsLabel() { return '읽어주기'; }   // 위쪽 '읽어주기'는 펼친 장을 처음부터 읽는다. 이어 읽기·일시정지는 떠 있는 ▶·⏸ 단추가 맡는다.
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
-    const btn = document.getElementById('ttsbtn');
-    if (btn) { btn.innerHTML = ttsLabel(); btn.setAttribute('aria-pressed', tts.on); }
     const fab = document.getElementById('ttsfab');
     if (fab) { fab.innerHTML = ico(tts.on ? 'pause' : 'play', '#11281A', 28); fab.setAttribute('aria-label', tts.on ? '일시정지' : '말씀 듣기'); }
     const cur = tts.on && tts.q[tts.i] ? tts.q[tts.i].n : 0;
@@ -337,11 +332,12 @@
     if (line.n) { const p = document.getElementById('v' + line.n); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     synth.speak(u);
   }
-  function ttsStart(manual, fromVerse) {
+  function ttsStart(manual, fromVerse, top) {   // top: 멈춘 자리를 잊고 장의 처음부터
     if (!synth) return;
     const src = ttsSource();
     if (!src.lines.length || (!manual && !src.ready)) { if (manual) toast('말씀을 불러오는 중입니다'); return; }
-    if (!fromVerse) fromVerse = ttsPos(src.ck);   // 멈춘 자리가 있으면 거기서부터
+    if (top) { store.set('ttsPos', null); fromVerse = 0; }
+    else if (!fromVerse) fromVerse = ttsPos(src.ck);   // 멈춘 자리가 있으면 거기서부터
     synth.cancel();
     tts.run++; tts.on = true; tts.q = src.lines; tts.key = src.key;
     tts.i = fromVerse ? Math.max(0, src.lines.findIndex(l => l.n >= fromVerse)) : 0;
@@ -565,7 +561,8 @@
     }
     const tel = e.target.closest('#ttsbtn,#ttsfab,#ttsauto');
     if (tel) {
-      if (tel.id !== 'ttsauto') { if (tts.on) ttsStop(); else ttsStart(true); return; }
+      if (tel.id === 'ttsbtn') { ttsStart(true, 0, true); window.scrollTo(0, 0); return; }   // 읽어주기: 펼친 장의 처음부터
+      if (tel.id === 'ttsfab') { if (tts.on) ttsStop(); else ttsStart(true); return; }   // ▶·⏸: 일시정지, 멈춘 절부터 이어 읽기
       const on = !store.get('autoRead', false);   // 자동 읽기 켜기·끄기
       store.set('autoRead', on); tts.autoKey = '';
       if (!on) ttsStop();
