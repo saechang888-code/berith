@@ -237,7 +237,7 @@
         <button data-bmove="1" class="btn btn-ghost" style="min-height:48px">다음 장${ico('next', '#EEF4EA', 16)}</button>
       </div>
       <span class="muted" style="font-size:11px;text-align:center">개역한글판(1961) · 대한성서공회 · 저작권 보호기간 만료</span>
-    </main>${tabbar('bible')}`;
+    </main>${ttsFab()}${tabbar('bible')}`;
   }
 
   // ---------- 성경 음성 읽기: 휴대폰에 들어 있는 글자 읽어 주기(TTS)로 한 절씩 읽는다 ----------
@@ -270,6 +270,10 @@
         <button id="ttsauto" role="switch" aria-checked="${auto}" class="chip${auto ? ' on' : ''}" style="height:46px;flex-shrink:0">자동 읽기 ${auto ? '켜짐' : '꺼짐'}</button>
       </div>`;
   }
+  function ttsFab() {   // 본문을 내려 읽는 동안에도 손이 닿게, 본문 오른쪽 아래에 떠 있는 재생·일시정지 단추
+    if (!synth) return '';
+    return `<button id="ttsfab" aria-label="${tts.on ? '일시정지' : '말씀 듣기'}" style="position:fixed;z-index:6;right:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;border:0;background:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ico(tts.on ? 'pause' : 'play', '#11281A', 28)}</button>`;
+  }
   function ttsLabel() {
     if (tts.on) return `${ico('pause', '#11281A', 18)}일시정지`;
     const src = ttsSource(), n = ttsPos(src.ck);
@@ -278,6 +282,8 @@
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
     const btn = document.getElementById('ttsbtn');
     if (btn) { btn.innerHTML = ttsLabel(); btn.setAttribute('aria-pressed', tts.on); }
+    const fab = document.getElementById('ttsfab');
+    if (fab) { fab.innerHTML = ico(tts.on ? 'pause' : 'play', '#11281A', 28); fab.setAttribute('aria-label', tts.on ? '일시정지' : '말씀 듣기'); }
     const cur = tts.on && tts.q[tts.i] ? tts.q[tts.i].n : 0;
     document.querySelectorAll('article p[id]').forEach(p => { const on = cur && p.id === 'v' + cur; p.style.outline = on ? '2px solid #9FD07A' : ''; p.style.outlineOffset = on ? '5px' : ''; if (on) p.style.borderRadius = '8px'; });
   }
@@ -517,9 +523,9 @@
   }
 
   document.addEventListener('click', e => {
-    const tel = e.target.closest('#ttsbtn,#ttsauto');
+    const tel = e.target.closest('#ttsbtn,#ttsfab,#ttsauto');
     if (tel) {
-      if (tel.id === 'ttsbtn') { if (tts.on) ttsStop(); else ttsStart(true); return; }
+      if (tel.id !== 'ttsauto') { if (tts.on) ttsStop(); else ttsStart(true); return; }
       const on = !store.get('autoRead', false);   // 자동 읽기 켜기·끄기
       store.set('autoRead', on); tts.autoKey = '';
       if (!on) ttsStop();
