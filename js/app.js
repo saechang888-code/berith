@@ -256,7 +256,7 @@
     const data = bibleCache[b.code], ezData = bibleCache['easy:' + b.code];
     const vs = data ? data.chapters[chap - 1] || [] : [];
     const wantEasy = mode !== 'krv', ez = wantEasy && ezData ? ezData.chapters[chap - 1] || [] : [];
-    const lines = [{ n: 0, text: `${b.name} ${sinoNum(chap)}장` }];   // 십육장처럼 한자어 수로 읽는다
+    const lines = [{ n: 0, text: `${b.name} ${sinoNum(chap)}${b.code === 'psa' ? '편' : '장'}` }];   // 십육장처럼 한자어 수로 읽는다 (시편은 '편')
     vs.forEach((t, k) => { const text = String(ez[k] || t || '').trim(); if (text) lines.push({ n: k + 1, text }); });
     return { key: `${b.code}:${chap}:${mode}`, lines: lines.length > 1 ? lines : [], ready: !!data && (!wantEasy || !!ezData), easy: wantEasy };
   }
