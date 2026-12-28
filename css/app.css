@@ -76,10 +76,10 @@ textarea{min-height:150px;resize:vertical}
 .toast{pointer-events:none}
 /* 성경 본문: 고른 절·읽는 절은 칸을 두르지 않고 글자색만 조금 진하게 */
 article p.vsel,article p.vsel span,article p.vread,article p.vread span{color:#04110A!important;-webkit-text-stroke:.2px currentColor}
-/* 기록 화면만 글씨를 1/3쯤 키움 — .recbig 은 기록 화면에만 붙는다 (다른 화면과 아래 탭 메뉴는 그대로) */
-.recbig{font-size:21px}
-.recbig .eyebrow{font-size:16px}
-.recbig h1{font-size:35px}
-.recbig .lab{font-size:17px}
-.recbig .chip{font-size:17px;height:42px}
-.recbig textarea,.recbig input[type=text]{font-size:20px}
+/* 기록 화면만 글씨를 조금 키움: 처음 크기의 약 7/6 (1/3 키운 것에서 줄임) — .recbig 은 기록 화면에만 붙는다 */
+.recbig{font-size:19px}
+.recbig .eyebrow{font-size:14px}
+.recbig h1{font-size:30px}
+.recbig .lab{font-size:15px}
+.recbig .chip{font-size:15px;height:39px}
+.recbig textarea,.recbig input[type=text]{font-size:18px}
