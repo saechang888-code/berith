@@ -139,21 +139,21 @@
     const view = store.get('rview', 'me'), recs = store.get('records', []);
     // 내 기록 = 내가 쓴 모든 글, 우리 교회 = 교회·모두로 올린 글, 모두 = 모두로 올린 글
     const shown = recs.map((r, i) => ({ r, i })).reverse().filter(({ r }) => view === 'me' || (view === 'church' ? r.share === 'church' || r.share === 'all' : r.share === 'all')).slice(0, 20);
-    if (!shown.length) return '<p class="muted" style="margin:0;font-size:17px">아직 올린 글이 없습니다.</p>';
+    if (!shown.length) return '<p class="muted" style="margin:0;font-size:13px">아직 올린 글이 없습니다.</p>';
     return shown.map(({ r, i }) => {
       const open = i === recOpen, title = r.verse || r.note.split('\n')[0];
       return `<div style="border-radius:14px;border:1px solid ${open ? '#CFAE67' : 'rgba(238,244,234,.12)'};background:var(--surface);overflow:hidden">
         <button data-rec="${i}" aria-expanded="${open}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:0;background:none;color:var(--text);text-align:left">
-          <span style="flex-shrink:0;height:24px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:15px;display:flex;align-items:center">${esc(r.type)}</span>
-          <span style="flex:1;min-width:0;font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
-          <span class="muted" style="flex-shrink:0;font-size:15px">${esc(r.date.slice(5))}</span>
+          <span style="flex-shrink:0;height:24px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:11px;display:flex;align-items:center">${esc(r.type)}</span>
+          <span style="flex:1;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
+          <span class="muted" style="flex-shrink:0;font-size:11px">${esc(r.date.slice(5))}</span>
           <span style="flex-shrink:0;display:flex;transform:rotate(${open ? 90 : 0}deg)">${ico('next', '#9DB3A1', 16)}</span>
         </button>
         ${open ? `<div style="display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px">
-          <span class="muted" style="font-size:15px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
-          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:19px;line-height:1.6;background:var(--bg)">
+          <span class="muted" style="font-size:11px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
+          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:14px;line-height:1.6;background:var(--bg)">
             <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="recnote">내용</label><textarea id="recnote" style="min-height:200px;background:var(--bg)">${esc(r.note)}</textarea>`
-            : `<span class="serif" style="font-size:20px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
+            : `<span class="serif" style="font-size:15px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button data-recedit class="chip gchip${recEdit ? ' on' : ''}" aria-pressed="${recEdit}" style="height:44px">수정</button>
             <button data-recsave class="chip gchip" style="height:44px">저장</button>
@@ -164,33 +164,33 @@
   }
   function viewRecord() {
     const t = D.today, type = store.get('rtype', '묵상'), view = store.get('rview', 'me');
-    return `<main class="recbig" style="gap:20px">
+    return `<main style="gap:20px">
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="eyebrow">${t ? esc(t.range) : ''}</span>
         <h1>나의 베리트</h1>
-        <span class="muted" style="font-size:17px;line-height:1.6">오늘 말씀 앞에서 받은 마음을 기록해 보세요.</span>
+        <span class="muted" style="font-size:13px;line-height:1.6">오늘 말씀 앞에서 받은 마음을 기록해 보세요.</span>
       </div>
       <div role="tablist" aria-label="기록 종류" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--surface)">
-        ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:40px;border:0;border-radius:10px;font-size:17px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
+        ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:40px;border:0;border-radius:10px;font-size:13px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="verse">제목</label>
-        <input type="text" id="verse" style="padding:8px 14px;font-size:19px;line-height:1.6"></div>
+        <input type="text" id="verse" style="padding:8px 14px;font-size:14px;line-height:1.6"></div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="note">${type === '기도' ? '나의 기도제목' : type === '감사' ? '오늘의 감사' : type === '간증' ? '나의 간증' : '하나님이 주신 말씀'}</label>
         <div style="position:relative;margin:0 -16px">
           <textarea id="note" style="min-height:max(260px,46vh);padding:14px 16px 84px;resize:none"${type === '묵상' ? ' placeholder="말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요."' : ''}></textarea>
-          <button data-save="me" class="gsave" aria-label="저장" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:24px;font-weight:800;line-height:1.15">저장</span><span style="font-size:13px;font-weight:700;line-height:1.1">Save</span></button>
+          <button data-save="me" class="gsave" aria-label="저장" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:18px;font-weight:800;line-height:1.15">저장</span><span style="font-size:10px;font-weight:700;line-height:1.1">Save</span></button>
         </div></div>
-      <span id="savenote" class="muted" style="font-size:16px;margin-top:-14px;text-align:center">저장한 글은 나만 볼 수 있습니다.</span>
+      <span id="savenote" class="muted" style="font-size:12px;margin-top:-14px;text-align:center">저장한 글은 나만 볼 수 있습니다.</span>
       <div style="display:flex;flex-direction:column;gap:8px">
         <span class="lab">나누면서 저장</span>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
-          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:60px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:20px;font-weight:700">${n}<span style="font-size:15px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
+          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:60px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;font-weight:700">${n}<span style="font-size:11px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
         </div>
       </div>
       <div role="tablist" aria-label="기록 보기" class="chips" style="margin-top:6px">
         ${SHARE.map(([v, n]) => `<button class="chip${v === view ? ' on' : ''}" role="tab" aria-selected="${v === view}" data-rview="${v}">${v === 'me' ? '내 기록' : v === 'church' ? '우리 교회 나눔' : '모두의 나눔'}</button>`).join('')}
       </div>
-      ${view !== 'me' ? `<span class="muted" style="font-size:16px;line-height:1.6">로그인 기능이 열리면 이곳에 ${view === 'church' ? '새암교회 식구들' : '베리트365를 쓰는 모든 분들'}의 나눔이 함께 올라옵니다. 지금은 이 휴대폰에서 올린 글만 보입니다.</span>` : ''}
+      ${view !== 'me' ? `<span class="muted" style="font-size:12px;line-height:1.6">로그인 기능이 열리면 이곳에 ${view === 'church' ? '새암교회 식구들' : '베리트365를 쓰는 모든 분들'}의 나눔이 함께 올라옵니다. 지금은 이 휴대폰에서 올린 글만 보입니다.</span>` : ''}
       <div id="reclist" style="display:flex;flex-direction:column;gap:8px">${recList()}</div>
     </main>${tabbar('record')}`;
   }
@@ -431,7 +431,7 @@
     const [ty, tm] = today.split('-').map(Number);
     const yearCount = [...days].filter(d => d.startsWith(String(ty))).length;
     const monthCount = [...days].filter(d => d.startsWith(today.slice(0, 7))).length;
-    const stat = (n, label, hi) => `<div class="card" style="padding:6px 8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:1px"><span class="serif" style="font-size:18px;line-height:1.45;font-weight:700;color:${hi === false ? 'var(--muted)' : 'var(--accent)'}">${n}</span><span class="muted" style="font-size:12px;line-height:1.45">${label}</span></div>`;
+    const stat = (n, label, hi) => `<div class="card" style="padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px"><span class="serif" style="font-size:26px;font-weight:700;color:${hi === false ? 'var(--muted)' : 'var(--accent)'}">${n}</span><span class="muted" style="font-size:12px">${label}</span></div>`;
     // 세는 것: 이번 달 · 연속 · 모두
     const wAll = watched(), recDays = new Set(store.get('records', []).map(r => r.date));
     const first = new Date(Date.UTC(cy, cm - 1, 1)).getUTCDay(), last = new Date(Date.UTC(cy, cm, 0)).getUTCDate();
