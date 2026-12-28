@@ -135,8 +135,8 @@
   const SHARE_NAME = { me: '나에게', church: '우리 교회에게', all: '모두에게' };
   let undoRec = null;   // 방금 '저장' 단추로 저장한 글 { ts, type, verse, note } — 있으면 단추가 '취소'로 보인다
   function saveInner() {
-    return undoRec ? '<span style="font-size:27px;font-weight:800;line-height:1.15">취소</span><span style="font-size:14px;font-weight:700;line-height:1.1">Cancel</span>'
-      : '<span style="font-size:27px;font-weight:800;line-height:1.15">저장</span><span style="font-size:14px;font-weight:700;line-height:1.1">Save</span>';
+    return undoRec ? '<span style="font-size:18px;font-weight:800;line-height:1.15">취소</span><span style="font-size:10px;font-weight:700;line-height:1.1">Cancel</span>'
+      : '<span style="font-size:18px;font-weight:800;line-height:1.15">저장</span><span style="font-size:10px;font-weight:700;line-height:1.1">Save</span>';
   }
   function savePaint() {   // 화면을 새로 그리지 않고 단추와 안내 글만 바꾼다
     const b = document.querySelector('button.gsave'), n = document.getElementById('savenote');
@@ -158,11 +158,13 @@
         ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:40px;border:0;border-radius:10px;font-size:13px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="verse">제목</label>
-        <input type="text" id="verse"></div>
+        <input type="text" id="verse" style="padding:8px 14px;font-size:14px;line-height:1.6"></div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="note">${type === '기도' ? '나의 기도제목' : type === '감사' ? '오늘의 감사' : type === '간증' ? '나의 간증' : '하나님이 주신 말씀'}</label>
-        <textarea id="note"${type === '묵상' ? ' placeholder="말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요."' : ''}></textarea></div>
-      <button data-save="me" class="gsave${undoRec ? ' undo' : ''}" aria-label="${undoRec ? '저장 취소' : '저장'}" style="align-self:center;width:104px;height:104px;border-radius:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">${saveInner()}</button>
-      <span id="savenote" class="muted" style="font-size:12px;margin-top:-10px;text-align:center">${undoRec ? '저장했습니다. 취소를 누르면 방금 저장한 글을 되돌립니다.' : '저장한 글은 나만 볼 수 있습니다.'}</span>
+        <div style="position:relative;margin:0 -16px">
+          <textarea id="note" style="min-height:max(260px,46vh);padding:14px 16px 84px;resize:none"${type === '묵상' ? ' placeholder="말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요."' : ''}></textarea>
+          <button data-save="me" class="gsave${undoRec ? ' undo' : ''}" aria-label="${undoRec ? '저장 취소' : '저장'}" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">${saveInner()}</button>
+        </div></div>
+      <span id="savenote" class="muted" style="font-size:12px;margin-top:-14px;text-align:center">${undoRec ? '저장했습니다. 취소를 누르면 방금 저장한 글을 되돌립니다.' : '저장한 글은 나만 볼 수 있습니다.'}</span>
       <div style="display:flex;flex-direction:column;gap:8px">
         <span class="lab">나누면서 저장</span>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
