@@ -107,7 +107,7 @@
     const t = D.today;
     if (!t) return `<main><p class="muted">오늘의 말씀을 불러오는 중입니다…</p></main>${tabbar('word')}`;
     const w = watched()[todayKey()] || {};
-    const chs = []; for (let c = t.start; c <= t.end; c++) chs.push(c);
+    const items = dayItems(t);   // 오늘 읽을 말씀은 베리트 묵상 범위와 늘 같다
     return `<main style="gap:18px;padding-top:20px">
       <div style="display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center">
         <span class="eyebrow" style="font-weight:700">오늘의 베리트 · ${t.day}일째</span>
@@ -123,7 +123,7 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
         <span style="font-size:13px;font-weight:700;color:var(--deep)">오늘 읽을 말씀 · 새번역</span>
-        ${chs.map(c => `<a class="chap" href="${bibleUrl(t.book, c)}" target="_blank" rel="noopener">${esc(t.range.replace(/\s*[\d-]+장$/, ''))} ${c}장 <span style="display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;color:var(--ink-muted)">읽기 ${ico('ext', '#4E6348', 16)}</span></a>`).join('')}
+        ${items.map(({ b, c }) => `<a class="chap" href="${bibleUrl(b.code, c)}" target="_blank" rel="noopener">${esc(b.name)} ${c}${b.code === 'psa' ? '편' : '장'} <span style="display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;color:var(--ink-muted)">읽기 ${ico('ext', '#4E6348', 16)}</span></a>`).join('')}
         <span class="muted" style="font-size:12px;line-height:1.6">새번역 본문은 대한성서공회 누리집에서 열립니다. 사용 허락을 받으면 앱 안에서 바로 읽도록 바꿉니다.</span>
       </div>
       <a class="btn btn-deep" href="#/record">${ico('pen', '#fff', 18)}나의 베리트 쓰기</a>
@@ -201,6 +201,37 @@
     .split('|').map(s => { const [code, name, n] = s.split(' '); return { code, name, n: Number(n) }; });
   const VERSIONS = [['SAENEW', '새번역'], ['GAE', '개역개정'], ['COGNEW', '공동번역 개정'], ['SAE', '표준새번역'], ['CEV', 'CEV 영어']];
   const bibleCache = {};
+  // ---------- 오늘의 말씀 = 베리트 묵상 범위: 범위 글자("요한계시록 15-16장", "요이, 요삼, 유다서")에서 책과 장을 읽어 낸다 ----------
+  const ABBR = '창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');
+  function findBook(name) {
+    name = name.replace(/\s/g, ''); const bare = x => x.replace(/[서기]$/, '');
+    return BOOKS.find(b => b.name === name) || BOOKS[ABBR.indexOf(name)] || BOOKS.find(b => bare(b.name) === bare(name)) || null;
+  }
+  function rangeItems(range) {   // → [{ b: 책, c: 장 }, …]  읽어 내지 못하면 빈 목록
+    const items = []; let book = null;
+    for (const part of String(range || '').split(/[,·ㆍ]/)) {
+      const m = part.trim().match(/^(.*?)\s*(?:(\d+)\s*(?:[-~–]\s*(\d+))?\s*(?:장|편)?)?$/);
+      if (!m) return [];
+      if (m[1].trim()) book = findBook(m[1]);
+      if (!book) return [];
+      const a = m[2] ? Number(m[2]) : 1, z = m[3] ? Number(m[3]) : m[2] ? a : book.n;   // 장 번호가 없으면 그 책 전체
+      if (a < 1 || z < a || z > book.n) return [];
+      for (let c = a; c <= z; c++) items.push({ b: book, c });
+    }
+    return items;
+  }
+  function normDay(t) {   // 책·장 번호를 범위 글자에 맞춘다 — 자료의 번호가 비었거나 달라도 범위가 기준이다
+    if (!t || !t.range) return t;
+    const items = rangeItems(t.range);
+    if (items.length) { const own = items.filter(x => x.b === items[0].b); t.items = items; t.book = items[0].b.code; t.start = own[0].c; t.end = own[own.length - 1].c; }
+    return t;
+  }
+  function dayItems(t) {   // 그날 읽을 장 목록 (범위를 읽어 내지 못했으면 자료의 책·장 번호로)
+    if (t.items && t.items.length) return t.items;
+    const b = BOOKS.find(x => x.code === String(t.book).toLowerCase()), r = [];
+    if (b) for (let c = t.start; c >= 1 && c <= t.end && c <= b.n; c++) r.push({ b, c });
+    return r;
+  }
   const EASY_BOOKS = ['gen', 'exo', 'lev', 'num', 'deu', 'jos', 'jdg', 'rut', '1sa', '2sa', '1ki', '2ki', '1ch', '2ch', 'ezr', 'neh', 'est', 'job', 'psa', 'pro', 'ecc', 'sng', 'isa', 'jer', 'lam', 'ezk', 'dan', 'hos', 'jol', 'amo', 'oba', 'jnh', 'mic', 'nam', 'hab', 'zep', 'hag', 'zec', 'mal', 'mat', 'mrk', 'luk', 'jhn', 'act', 'rom', '1co', '2co', 'gal', 'eph', 'php', 'col', '1th', '2th', '1ti', '2ti', 'tit', 'phm', 'heb', 'jas', '1pe', '2pe', '1jn', '2jn', '3jn', 'jud', 'rev'];   // 「오늘의 말로 풀어 읽기」가 준비된 책 (data/bible/easy/<책>.json)
   function bibleSpot() {   // 처음엔 오늘 읽을 본문, 그다음엔 마지막으로 본 곳
     const t = D.today, def = t ? { book: String(t.book).toLowerCase(), chap: t.start, view: 'read' } : { book: 'gen', chap: 1, view: 'books' };
@@ -740,7 +771,7 @@
 
   const bust = '?d=' + todayKey();
   Promise.all(['today', 'sermon', 'churches', 'plan'].map(n => fetch('data/' + n + '.json' + bust).then(r => r.ok ? r.json() : null).catch(() => null)))
-    .then(([t, s, c, p]) => { D.today = t; D.sermon = s; D.churches = c || []; D.plan = p || {}; route(); });
+    .then(([t, s, c, p]) => { D.today = normDay(t); D.sermon = s; D.churches = c || []; D.plan = p || {}; Object.values(D.plan).forEach(normDay); route(); });
   route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
