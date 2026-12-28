@@ -133,6 +133,16 @@
   const TYPES = ['묵상', '기도', '감사', '간증'];
   const SHARE = [['me', '나에게', '나만 보기'], ['church', '우리 교회에게', '교회 식구와'], ['all', '모두에게', '누구나 함께']];
   const SHARE_NAME = { me: '나에게', church: '우리 교회에게', all: '모두에게' };
+  let undoRec = null;   // 방금 '저장' 단추로 저장한 글 { ts, type, verse, note } — 있으면 단추가 '취소'로 보인다
+  function saveInner() {
+    return undoRec ? '<span style="font-size:27px;font-weight:800;line-height:1.15">취소</span><span style="font-size:14px;font-weight:700;line-height:1.1">Cancel</span>'
+      : '<span style="font-size:27px;font-weight:800;line-height:1.15">저장</span><span style="font-size:14px;font-weight:700;line-height:1.1">Save</span>';
+  }
+  function savePaint() {   // 화면을 새로 그리지 않고 단추와 안내 글만 바꾼다
+    const b = document.querySelector('button.gsave'), n = document.getElementById('savenote');
+    if (b) { b.innerHTML = saveInner(); b.classList.toggle('undo', !!undoRec); b.setAttribute('aria-label', undoRec ? '저장 취소' : '저장'); }
+    if (n) n.textContent = undoRec ? '저장했습니다. 취소를 누르면 방금 저장한 글을 되돌립니다.' : '저장한 글은 나만 볼 수 있습니다.';
+  }
   function viewRecord() {
     const t = D.today, type = store.get('rtype', '묵상'), view = store.get('rview', 'me');
     const all = store.get('records', []).slice().reverse();
@@ -151,10 +161,12 @@
         <input type="text" id="verse"></div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="note">${type === '기도' ? '나의 기도제목' : type === '감사' ? '오늘의 감사' : type === '간증' ? '나의 간증' : '하나님이 주신 말씀'}</label>
         <textarea id="note"${type === '묵상' ? ' placeholder="말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요."' : ''}></textarea></div>
+      <button data-save="me" class="gsave${undoRec ? ' undo' : ''}" aria-label="${undoRec ? '저장 취소' : '저장'}" style="align-self:center;width:104px;height:104px;border-radius:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">${saveInner()}</button>
+      <span id="savenote" class="muted" style="font-size:12px;margin-top:-10px;text-align:center">${undoRec ? '저장했습니다. 취소를 누르면 방금 저장한 글을 되돌립니다.' : '저장한 글은 나만 볼 수 있습니다.'}</span>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <span class="lab">기록 저장</span>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-          ${SHARE.map(([v, n, d], i) => `<button data-save="${v}" style="min-height:64px;border-radius:16px;border:${i ? '1px solid rgba(198,230,163,.45)' : '0'};background:${i ? 'var(--surface)' : 'var(--accent)'};color:${i ? 'var(--text)' : 'var(--bg)'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;font-weight:700">${n}<span style="font-size:11px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
+        <span class="lab">나누면서 저장</span>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:60px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;font-weight:700">${n}<span style="font-size:11px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
         </div>
       </div>
       <div role="tablist" aria-label="기록 보기" class="chips" style="margin-top:6px">
@@ -237,7 +249,7 @@
         <button data-bmove="1" class="btn btn-ghost" style="min-height:48px">다음 장${ico('next', '#EEF4EA', 16)}</button>
       </div>
       <span class="muted" style="font-size:11px;text-align:center">개역한글판(1961) · 대한성서공회 · 저작권 보호기간 만료</span>
-    </main>${ttsFab()}${tabbar('bible')}`;
+    </main>${copyFab()}${ttsFab()}${tabbar('bible')}`;
   }
 
   // ---------- 성경 음성 읽기: 휴대폰에 들어 있는 글자 읽어 주기(TTS)로 한 절씩 읽는다 ----------
@@ -292,6 +304,35 @@
   }
   function fabIco() {   // 금색으로 채운 ▶ · ⏸
     return `<svg width="26" height="26" viewBox="0 0 24 24" fill="#E8D28A" aria-hidden="true">${tts.on ? '<rect x="5.5" y="4.5" width="4.6" height="15" rx="1.2"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.2"/>' : '<path d="M8.2 4.6c-.8-.5-1.7 0-1.7.9v13c0 .9.9 1.4 1.7.9l10.4-6.5c.7-.4.7-1.4 0-1.8z"/>'}</svg>`;
+  }
+  // ---------- 한 절 복사: 본문의 절을 누르면 그 절에 금색 테두리가 생기고 왼쪽 아래에 동그란 '복사' 단추가 뜬다 ----------
+  let copySel = 0;   // 고른 절 (없으면 0)
+  function copyFab() {
+    return `<button id="vcopy" class="gfab" aria-label="고른 절 복사" style="position:fixed;z-index:6;left:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:33px;display:none;flex-direction:column;align-items:center;justify-content:center;color:#E8D28A"><span style="font-size:18px;font-weight:800;line-height:1.15">복사</span><span style="font-size:10px;font-weight:700;line-height:1.1">Copy</span></button>`;
+  }
+  function copyPaint() {
+    document.querySelectorAll('article p[id]').forEach(p => { const on = copySel && p.id === 'v' + copySel; p.style.boxShadow = on ? '0 0 0 2px #CFAE67' : ''; if (on) p.style.borderRadius = '8px'; });
+    const b = document.getElementById('vcopy'); if (b) b.style.display = copySel ? 'flex' : 'none';
+  }
+  function copyText() {   // 지금 보는 방식대로: 개역한글 / 오늘의 말로 / 둘 다
+    const { b, chap } = bibleSpot(), data = bibleCache[b.code], ezData = bibleCache['easy:' + b.code];
+    const mode = EASY_BOOKS.includes(b.code) ? store.get('bmode', 'both') : 'krv';
+    const t = data ? (data.chapters[chap - 1] || [])[copySel - 1] || '' : '', e = mode !== 'krv' && ezData ? (ezData.chapters[chap - 1] || [])[copySel - 1] || '' : '';
+    const ref = `${b.name} ${chap}:${copySel}`;
+    if (mode === 'easy' && e) return `${e}\n— ${ref} (오늘의 말로)`;
+    if (mode === 'both' && e) return `${t}\n${e}\n— ${ref} (개역한글 · 오늘의 말로)`;
+    return t ? `${t}\n— ${ref} (개역한글)` : '';
+  }
+  function copyVerse() {
+    const text = copyText(), n = copySel;
+    if (!text) return;
+    const done = () => { toast(`${n}절을 복사했습니다`); copySel = 0; copyPaint(); };
+    const old = () => {   // 예전 방식 (클립보드 기능이 막혀 있을 때)
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
+      if (ok) done(); else toast('복사하지 못했습니다');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
   }
   function ttsFab() {   // 본문을 내려 읽는 동안에도 손이 닿게, 본문 오른쪽 아래에 떠 있는 재생·일시정지 단추
     if (!synth) return '';
@@ -543,17 +584,25 @@
     if (!h && store.get('started', false)) { location.replace('#/home'); return; }
     document.body.classList.remove('paper');
     const [a, b, c] = h.split('/');
+    copySel = 0;   // 화면을 새로 그리면 고른 절은 풀린다
     if (a === 'bible' && b) { setBible({ book: b, chap: Number(c) || 1, view: 'read', verse: 0 }); history.replaceState(null, '', '#/bible'); }   // #/bible/jhn/3 처럼 바로 열기
     $app.innerHTML = !a || a === 'start' ? viewStart() : a === 'login' ? viewLogin() : a === 'word' ? viewWord() : a === 'record' ? viewRecord() : a === 'calendar' ? viewCalendar() : a === 'bible' ? viewBible()
       : a === 'church' ? (b ? viewChurch(b) : viewChurches()) : viewHome();
     document.querySelector('meta[name=theme-color]').content = document.body.classList.contains('paper') ? '#F2F8EC' : '#11281A';
     window.scrollTo(0, 0);
     ttsSync(a === 'bible');
+    if (a !== 'record') undoRec = null;   // 기록 화면을 벗어나면 '취소'는 끝난다
   }
 
   document.addEventListener('click', e => {
-    const pv = synth && e.target.closest('article p[id^="v"]');
-    if (pv) { ttsStart(true, Number(pv.id.slice(1))); return; }   // 본문의 절을 누르면 그 절부터 읽는다
+    if (e.target.closest('#vcopy')) { copyVerse(); return; }
+    const pv = e.target.closest('article p[id^="v"]');
+    if (pv) {   // 본문의 절을 누르면 그 절을 고른다(복사 단추가 뜬다). 읽는 중이면 그 절부터 이어 읽고, 아니면 ▶의 시작 자리가 된다.
+      const n = Number(pv.id.slice(1));
+      if (tts.on) { ttsStart(true, n); copySel = n; }
+      else { copySel = copySel === n ? 0 : n; if (synth && copySel) store.set('ttsPos', { k: ttsSource().ck, n }); }
+      copyPaint(); return;
+    }
     const rel = e.target.closest('[data-ttsrep]');
     if (rel) {   // 반복 고르기: 같은 것을 다시 누르면 끈다. 켜면 바로 읽기 시작한다.
       const mode = rel.dataset.ttsrep === store.get('ttsRep', 'off') ? 'off' : rel.dataset.ttsrep;
@@ -645,16 +694,27 @@
     if (el.id === 'vplay') mountPlayer(document.getElementById('vbox'), D.today.video, true);
     if (el.id === 'splay') mountPlayer(document.getElementById('sbox'), D.sermon.video, false);
     if (el.id === 'cplay') mountPlayer(document.getElementById('cbox'), el.dataset.vid, store.get('calSel', todayKey()) === todayKey());
+    if (el.dataset.save === 'me' && undoRec) {   // 취소: 방금 저장한 글을 지우고, 쓰던 글을 입력 칸에 되돌린다
+      const u = undoRec; undoRec = null;
+      store.set('records', store.get('records', []).filter(r => r.ts !== u.ts));
+      store.set('rtype', u.type); route();
+      document.getElementById('verse').value = u.verse; document.getElementById('note').value = u.note;
+      toast('저장을 취소했습니다'); return;
+    }
     if (el.dataset.save) {
       const note = document.getElementById('note').value.trim();
       if (!note) { toast('받은 마음을 한 줄이라도 적어 주세요'); return; }
       const recs = store.get('records', []);
       const share = el.dataset.save;
-      recs.push({ date: todayKey(), type: store.get('rtype', '묵상'), share, range: D.today ? D.today.range : '', verse: document.getElementById('verse').value.trim(), note });
+      const rec = { date: todayKey(), type: store.get('rtype', '묵상'), share, range: D.today ? D.today.range : '', verse: document.getElementById('verse').value.trim(), note, ts: Date.now() };
+      recs.push(rec);
       store.set('records', recs); store.set('rview', share);
-      toast(share === 'me' ? '나에게 저장했습니다' : share === 'church' ? '우리 교회에게 나눴습니다' : '모두에게 나눴습니다'); route();
+      undoRec = share === 'me' ? { ts: rec.ts, type: rec.type, verse: rec.verse, note } : null;
+      toast(share === 'me' ? '저장했습니다' : share === 'church' ? '우리 교회에게 나눴습니다' : '모두에게 나눴습니다'); route();
     }
   });
+  // 저장한 뒤 새 글을 쓰기 시작하면 단추는 다시 '저장'이 된다 (저장해 둔 글은 그대로 남는다)
+  document.addEventListener('input', e => { if (undoRec && (e.target.id === 'note' || e.target.id === 'verse') && e.target.value.trim()) { undoRec = null; savePaint(); } });
   window.addEventListener('hashchange', route);
 
   const bust = '?d=' + todayKey();

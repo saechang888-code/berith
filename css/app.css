@@ -68,3 +68,7 @@ textarea{min-height:150px;resize:vertical}
 .chip.gchip{background:linear-gradient(180deg,#335F48 0%,#2A4F3D 52%,#1F3B2D 100%);border:1.5px solid #CFAE67;color:#E8D28A;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(0,0,0,.3)}
 .chip.gchip.on{background:linear-gradient(180deg,#F3E2A6 0%,#DDBF73 55%,#C9A655 100%);border-color:#F6E9BC;color:#1F3B2D;font-weight:700}
 .gfab{border:2.5px solid #D2B56C;background:radial-gradient(125% 62% at 50% -14%,rgba(255,255,255,.2) 0 59%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#335F48 0%,#2A4F3D 52%,#1F3B2D 100%);box-shadow:0 4px 10px rgba(0,0,0,.38),inset 0 0 0 1px rgba(0,0,0,.28)}
+/* 기록 '저장' 단추: 카답 '답장' 아이콘과 같은 동그란 진녹색 바탕 + 금색 테두리·글자 */
+.gsave{border:3px solid #D2B56C;color:#E8D28A;background:radial-gradient(125% 62% at 50% -14%,rgba(255,255,255,.2) 0 59%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#335F48 0%,#2A4F3D 52%,#1F3B2D 100%);box-shadow:0 5px 12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.28)}
+.gsave:active{filter:brightness(1.12)}
+.gsave.undo{border-color:#F6E9BC;color:#1F3B2D;background:radial-gradient(125% 62% at 50% -14%,rgba(255,255,255,.35) 0 59%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#F3E2A6 0%,#DDBF73 55%,#C9A655 100%)}
