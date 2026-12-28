@@ -72,3 +72,5 @@ textarea{min-height:150px;resize:vertical}
 .gsave{border:3px solid #D2B56C;color:#E8D28A;background:radial-gradient(125% 62% at 50% -14%,rgba(255,255,255,.2) 0 59%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#335F48 0%,#2A4F3D 52%,#1F3B2D 100%);box-shadow:0 5px 12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.28)}
 .gsave:active{filter:brightness(1.12)}
 .gsave.undo{border-color:#F6E9BC;color:#1F3B2D;background:radial-gradient(125% 62% at 50% -14%,rgba(255,255,255,.35) 0 59%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#F3E2A6 0%,#DDBF73 55%,#C9A655 100%)}
+/* 알림 글(토스트)은 눌림을 가로채지 않는다 — 그 밑에 있는 단추가 그대로 눌린다 */
+.toast{pointer-events:none}

@@ -133,21 +133,37 @@
   const TYPES = ['묵상', '기도', '감사', '간증'];
   const SHARE = [['me', '나에게', '나만 보기'], ['church', '우리 교회에게', '교회 식구와'], ['all', '모두에게', '누구나 함께']];
   const SHARE_NAME = { me: '나에게', church: '우리 교회에게', all: '모두에게' };
-  let undoRec = null;   // 방금 '저장' 단추로 저장한 글 { ts, type, verse, note } — 있으면 단추가 '취소'로 보인다
-  function saveInner() {
-    return undoRec ? '<span style="font-size:18px;font-weight:800;line-height:1.15">취소</span><span style="font-size:10px;font-weight:700;line-height:1.1">Cancel</span>'
-      : '<span style="font-size:18px;font-weight:800;line-height:1.15">저장</span><span style="font-size:10px;font-weight:700;line-height:1.1">Save</span>';
-  }
-  function savePaint() {   // 화면을 새로 그리지 않고 단추와 안내 글만 바꾼다
-    const b = document.querySelector('button.gsave'), n = document.getElementById('savenote');
-    if (b) { b.innerHTML = saveInner(); b.classList.toggle('undo', !!undoRec); b.setAttribute('aria-label', undoRec ? '저장 취소' : '저장'); }
-    if (n) n.textContent = undoRec ? '저장했습니다. 취소를 누르면 방금 저장한 글을 되돌립니다.' : '저장한 글은 나만 볼 수 있습니다.';
+  // ---------- 기록 목록: 한 줄(바)로 제목만 보이고, 누르면 펼쳐져 내용과 '수정'·'저장'이 나온다 ----------
+  let recOpen = -1, recEdit = false;   // 펼친 글(저장된 차례 번호)과 고치는 중인지
+  function recList() {
+    const view = store.get('rview', 'me'), recs = store.get('records', []);
+    // 내 기록 = 내가 쓴 모든 글, 우리 교회 = 교회·모두로 올린 글, 모두 = 모두로 올린 글
+    const shown = recs.map((r, i) => ({ r, i })).reverse().filter(({ r }) => view === 'me' || (view === 'church' ? r.share === 'church' || r.share === 'all' : r.share === 'all')).slice(0, 20);
+    if (!shown.length) return '<p class="muted" style="margin:0;font-size:13px">아직 올린 글이 없습니다.</p>';
+    return shown.map(({ r, i }) => {
+      const open = i === recOpen, title = r.verse || r.note.split('\n')[0];
+      return `<div style="border-radius:14px;border:1px solid ${open ? '#CFAE67' : 'rgba(238,244,234,.12)'};background:var(--surface);overflow:hidden">
+        <button data-rec="${i}" aria-expanded="${open}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:0;background:none;color:var(--text);text-align:left">
+          <span style="flex-shrink:0;height:24px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:11px;display:flex;align-items:center">${esc(r.type)}</span>
+          <span style="flex:1;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
+          <span class="muted" style="flex-shrink:0;font-size:11px">${esc(r.date.slice(5))}</span>
+          <span style="flex-shrink:0;display:flex;transform:rotate(${open ? 90 : 0}deg)">${ico('next', '#9DB3A1', 16)}</span>
+        </button>
+        ${open ? `<div style="display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px">
+          <span class="muted" style="font-size:11px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
+          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:14px;line-height:1.6;background:var(--bg)">
+            <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="recnote">내용</label><textarea id="recnote" style="min-height:200px;background:var(--bg)">${esc(r.note)}</textarea>`
+            : `<span class="serif" style="font-size:15px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button data-recedit class="chip gchip${recEdit ? ' on' : ''}" aria-pressed="${recEdit}" style="height:44px">수정</button>
+            <button data-recsave class="chip gchip" style="height:44px">저장</button>
+          </div>
+        </div>` : ''}
+      </div>`;
+    }).join('');
   }
   function viewRecord() {
     const t = D.today, type = store.get('rtype', '묵상'), view = store.get('rview', 'me');
-    const all = store.get('records', []).slice().reverse();
-    // 내 기록 = 내가 쓴 모든 글, 우리 교회 = 교회·모두로 올린 글, 모두 = 모두로 올린 글
-    const shown = all.filter(r => view === 'me' || (view === 'church' ? r.share === 'church' || r.share === 'all' : r.share === 'all')).slice(0, 20);
     return `<main style="gap:20px">
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="eyebrow">${t ? esc(t.range) : ''}</span>
@@ -162,9 +178,9 @@
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="note">${type === '기도' ? '나의 기도제목' : type === '감사' ? '오늘의 감사' : type === '간증' ? '나의 간증' : '하나님이 주신 말씀'}</label>
         <div style="position:relative;margin:0 -16px">
           <textarea id="note" style="min-height:max(260px,46vh);padding:14px 16px 84px;resize:none"${type === '묵상' ? ' placeholder="말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요."' : ''}></textarea>
-          <button data-save="me" class="gsave${undoRec ? ' undo' : ''}" aria-label="${undoRec ? '저장 취소' : '저장'}" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">${saveInner()}</button>
+          <button data-save="me" class="gsave" aria-label="저장" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:18px;font-weight:800;line-height:1.15">저장</span><span style="font-size:10px;font-weight:700;line-height:1.1">Save</span></button>
         </div></div>
-      <span id="savenote" class="muted" style="font-size:12px;margin-top:-14px;text-align:center">${undoRec ? '저장했습니다. 취소를 누르면 방금 저장한 글을 되돌립니다.' : '저장한 글은 나만 볼 수 있습니다.'}</span>
+      <span id="savenote" class="muted" style="font-size:12px;margin-top:-14px;text-align:center">저장한 글은 나만 볼 수 있습니다.</span>
       <div style="display:flex;flex-direction:column;gap:8px">
         <span class="lab">나누면서 저장</span>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
@@ -175,10 +191,7 @@
         ${SHARE.map(([v, n]) => `<button class="chip${v === view ? ' on' : ''}" role="tab" aria-selected="${v === view}" data-rview="${v}">${v === 'me' ? '내 기록' : v === 'church' ? '우리 교회 나눔' : '모두의 나눔'}</button>`).join('')}
       </div>
       ${view !== 'me' ? `<span class="muted" style="font-size:12px;line-height:1.6">로그인 기능이 열리면 이곳에 ${view === 'church' ? '새암교회 식구들' : '베리트365를 쓰는 모든 분들'}의 나눔이 함께 올라옵니다. 지금은 이 휴대폰에서 올린 글만 보입니다.</span>` : ''}
-      ${shown.length ? `<div class="list">
-        ${shown.map(r => `<div class="row" style="align-items:flex-start;padding:12px 0"><span style="flex-shrink:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start"><span style="height:24px;padding:0 10px;border-radius:12px;background:var(--surface);color:var(--accent);font-size:11px;display:flex;align-items:center">${esc(r.type)}</span><span class="sub" style="font-size:10px;padding-left:4px">${esc(SHARE_NAME[r.share || 'me'])}</span></span>
-          <span class="grow"><span class="serif" style="font-size:14px;line-height:1.7;white-space:pre-wrap">${esc(r.note)}</span><span class="sub">${esc(r.date)} · ${esc(r.range)}${r.verse ? ' · ' + esc(r.verse) : ''}</span></span></div>`).join('')}</div>`
-        : `<p class="muted" style="margin:0;font-size:13px">아직 올린 글이 없습니다.</p>`}
+      <div id="reclist" style="display:flex;flex-direction:column;gap:8px">${recList()}</div>
     </main>${tabbar('record')}`;
   }
 
@@ -593,10 +606,26 @@
     document.querySelector('meta[name=theme-color]').content = document.body.classList.contains('paper') ? '#F2F8EC' : '#11281A';
     window.scrollTo(0, 0);
     ttsSync(a === 'bible');
-    if (a !== 'record') undoRec = null;   // 기록 화면을 벗어나면 '취소'는 끝난다
   }
 
   document.addEventListener('click', e => {
+    const rb = e.target.closest('[data-rec],[data-recedit],[data-recsave]');
+    if (rb) {   // 기록 목록: 바를 누르면 펼치고 접는다 · 수정 · 저장 (화면 전체를 새로 그리지 않아 자리가 그대로다)
+      if (rb.dataset.rec !== undefined) { const i = Number(rb.dataset.rec); recOpen = recOpen === i ? -1 : i; recEdit = false; }
+      else if (rb.dataset.recedit !== undefined) recEdit = !recEdit;
+      else {
+        const recs = store.get('records', []), r = recs[recOpen];
+        if (r && recEdit) {
+          const note = document.getElementById('recnote').value.trim();
+          if (!note) { toast('내용을 한 줄이라도 적어 주세요'); return; }
+          r.verse = document.getElementById('rectitle').value.trim(); r.note = note; store.set('records', recs);
+        }
+        recEdit = false; toast('저장되었습니다!');
+      }
+      document.getElementById('reclist').innerHTML = recList();
+      if (recEdit) document.getElementById('recnote').focus();
+      return;
+    }
     if (e.target.closest('#vcopy')) { copyVerse(); return; }
     const pv = e.target.closest('article p[id^="v"]');
     if (pv) {   // 본문의 절을 누르면 그 절을 고른다(복사 단추가 뜬다). 읽는 중이면 그 절부터 이어 읽고, 아니면 ▶의 시작 자리가 된다.
@@ -691,18 +720,11 @@
       if (keep.n) document.getElementById('note').value = keep.n;
       return;
     }
-    if (el.dataset.rview) { store.set('rview', el.dataset.rview); route(); }
+    if (el.dataset.rview) { store.set('rview', el.dataset.rview); recOpen = -1; recEdit = false; route(); }
     if (el.dataset.ctab) { store.set('ctab', el.dataset.ctab); route(); }
     if (el.id === 'vplay') mountPlayer(document.getElementById('vbox'), D.today.video, true);
     if (el.id === 'splay') mountPlayer(document.getElementById('sbox'), D.sermon.video, false);
     if (el.id === 'cplay') mountPlayer(document.getElementById('cbox'), el.dataset.vid, store.get('calSel', todayKey()) === todayKey());
-    if (el.dataset.save === 'me' && undoRec) {   // 취소: 방금 저장한 글을 지우고, 쓰던 글을 입력 칸에 되돌린다
-      const u = undoRec; undoRec = null;
-      store.set('records', store.get('records', []).filter(r => r.ts !== u.ts));
-      store.set('rtype', u.type); route();
-      document.getElementById('verse').value = u.verse; document.getElementById('note').value = u.note;
-      toast('저장을 취소했습니다'); return;
-    }
     if (el.dataset.save) {
       const note = document.getElementById('note').value.trim();
       if (!note) { toast('받은 마음을 한 줄이라도 적어 주세요'); return; }
@@ -711,12 +733,9 @@
       const rec = { date: todayKey(), type: store.get('rtype', '묵상'), share, range: D.today ? D.today.range : '', verse: document.getElementById('verse').value.trim(), note, ts: Date.now() };
       recs.push(rec);
       store.set('records', recs); store.set('rview', share);
-      undoRec = share === 'me' ? { ts: rec.ts, type: rec.type, verse: rec.verse, note } : null;
-      toast(share === 'me' ? '저장했습니다' : share === 'church' ? '우리 교회에게 나눴습니다' : '모두에게 나눴습니다'); route();
+      toast(share === 'me' ? '저장되었습니다!' : share === 'church' ? '우리 교회에게 나눴습니다' : '모두에게 나눴습니다'); route();
     }
   });
-  // 저장한 뒤 새 글을 쓰기 시작하면 단추는 다시 '저장'이 된다 (저장해 둔 글은 그대로 남는다)
-  document.addEventListener('input', e => { if (undoRec && (e.target.id === 'note' || e.target.id === 'verse') && e.target.value.trim()) { undoRec = null; savePaint(); } });
   window.addEventListener('hashchange', route);
 
   const bust = '?d=' + todayKey();
