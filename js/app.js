@@ -52,18 +52,18 @@
         <circle cx="210" cy="340" r="5" fill="#C6E6A3"/></svg>
       <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
         <img src="images/berith-logo.png" alt="Berith planner 베리트" width="112" height="112" style="border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.35)">
-        <span class="serif" style="margin-top:6px;font-size:40px;font-weight:700;letter-spacing:.06em">베리트 365</span>
-        <span class="muted" style="font-size:19px">하나님과 맺는 매일의 언약</span>
-        <span style="margin-top:6px;padding:6px 14px;border-radius:16px;border:1px solid rgba(198,230,163,.45);font-size:17px;letter-spacing:.08em;color:var(--accent-hi)">누구나, 그리고 각 교회로</span>
+        <span class="serif" style="margin-top:6px;font-size:45px;font-weight:700;letter-spacing:.06em">베리트 365</span>
+        <span class="muted" style="font-size:21px">하나님과 맺는 매일의 언약</span>
+        <span style="margin-top:6px;padding:6px 14px;border-radius:16px;border:1px solid rgba(198,230,163,.45);font-size:20px;letter-spacing:.08em;color:var(--accent-hi)">누구나, 그리고 각 교회로</span>
       </div>
       <div style="position:relative;display:flex;flex-direction:column;gap:14px;text-align:center;padding-top:110px">
         <h1 style="font-weight:600">당신의 매일이<br>예배 되기를</h1>
-        <p class="muted" style="margin:0;font-size:19px;line-height:1.7">교회에 다니지 않아도 괜찮습니다.<br>오늘 하루, 말씀 한 장으로 시작해 보세요.</p>
+        <p class="muted" style="margin:0;font-size:21px;line-height:1.7">교회에 다니지 않아도 괜찮습니다.<br>오늘 하루, 말씀 한 장으로 시작해 보세요.</p>
       </div>
       <div style="position:relative;display:flex;flex-direction:column;gap:12px">
         <a class="btn btn-primary" href="#/home" data-start>로그인 없이 바로 시작 ${ico('arrow', '#11281A', 18)}</a>
         <a class="btn btn-ghost" href="#/login">계정으로 로그인 · 기록 이어 쓰기</a>
-        <a href="#/church" data-start style="min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:19px;color:var(--accent)">${ico('church', '#C6E6A3', 16)}우리 교회 찾아 들어가기</a>
+        <a href="#/church" data-start style="min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:21px;color:var(--accent)">${ico('church', '#C6E6A3', 16)}우리 교회 찾아 들어가기</a>
       </div></section>`;
   }
 
@@ -79,26 +79,26 @@
     const pct = t ? Math.round(t.day / 365 * 100) : 0;
     return `<main>
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="display:flex;align-items:center;gap:10px"><img src="images/berith-logo.png" alt="" width="34" height="34" style="border-radius:9px"><span class="serif" style="font-size:27px;font-weight:700;letter-spacing:.06em">베리트 365</span></span>
+        <span style="display:flex;align-items:center;gap:10px"><img src="images/berith-logo.png" alt="" width="34" height="34" style="border-radius:9px"><span class="serif" style="font-size:30px;font-weight:700;letter-spacing:.06em">베리트 365</span></span>
         <a href="#/login" aria-label="내 정보" style="width:44px;height:44px;border-radius:22px;background:var(--surface);display:flex;align-items:center;justify-content:center">${ico('user', '#A9BBA5', 20)}</a>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <span style="font-size:17px;color:var(--accent)">${dateLabel(todayKey())}${t ? ` · ${t.day}일째` : ''}</span>
+        <span style="font-size:20px;color:var(--accent)">${dateLabel(todayKey())}${t ? ` · ${t.day}일째` : ''}</span>
         <h1 style="font-weight:600">오늘도 말씀 앞에<br>머무는 시간</h1>
       </div>
       ${t ? `<a href="#/word" style="position:relative;display:flex;flex-direction:column;gap:14px;padding:26px 24px;border-radius:22px;background:var(--deep);overflow:hidden">
         <svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true" style="position:absolute;right:-70px;top:-70px"><circle cx="110" cy="110" r="60" fill="none" stroke="rgba(238,244,234,.22)"/><circle cx="110" cy="110" r="90" fill="none" stroke="rgba(238,244,234,.14)"/><circle cx="110" cy="110" r="108" fill="none" stroke="rgba(238,244,234,.08)"/></svg>
-        <span style="font-size:16px;letter-spacing:.22em;font-weight:700;color:var(--accent-hi)">오늘의 베리트</span>
-        <span class="serif" style="font-size:33px;font-weight:700">${esc(t.range)}</span>
+        <span style="font-size:18px;letter-spacing:.22em;font-weight:700;color:var(--accent-hi)">오늘의 베리트</span>
+        <span class="serif" style="font-size:38px;font-weight:700">${esc(t.range)}</span>
         ${w.done ? `<span class="done" style="color:var(--accent-hi)">${ico('check', '#D9EFBF', 16)}오늘 말씀 영상 완료</span>` : ''}
-        <span style="align-self:flex-start;display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:20px;background:var(--text);color:var(--bg);font-size:19px;font-weight:700">영상 보고 읽기 ${ico('arrow', '#11281A', 16)}</span>
+        <span style="align-self:flex-start;display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:20px;background:var(--text);color:var(--bg);font-size:21px;font-weight:700">영상 보고 읽기 ${ico('arrow', '#11281A', 16)}</span>
       </a>` : `<div class="card muted">오늘의 말씀을 불러오는 중입니다…</div>`}
       ${t ? `<div class="card" style="display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;justify-content:space-between;font-size:17px"><span class="muted">일 년 성경 통독</span><b>${t.day} / 365</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:20px"><span class="muted">일 년 성경 통독</span><b>${t.day} / 365</b></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <span class="muted" style="font-size:16px">${t.dleft != null ? `완주까지 D-${t.dleft} · ` : ''}오늘부터 시작해도 함께 걸어요</span>
+        <span class="muted" style="font-size:18px">${t.dleft != null ? `완주까지 D-${t.dleft} · ` : ''}오늘부터 시작해도 함께 걸어요</span>
       </div>` : ''}
-      <a href="#/record" class="outline" style="display:flex;align-items:center;gap:14px">${ico('pen', '#C6E6A3')}<span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-size:20px;font-weight:500">나의 베리트</span><span class="muted" style="font-size:16px">오늘 받은 마음 기록</span></span>${ico('next', '#A9BBA5', 18)}</a>
+      <a href="#/record" class="outline" style="display:flex;align-items:center;gap:14px">${ico('pen', '#C6E6A3')}<span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-size:23px;font-weight:500">나의 베리트</span><span class="muted" style="font-size:18px">오늘 받은 마음 기록</span></span>${ico('next', '#A9BBA5', 18)}</a>
     </main>${tabbar('home')}`;
   }
 
@@ -111,20 +111,20 @@
     return `<main style="gap:18px;padding-top:20px">
       <div style="display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center">
         <span class="eyebrow" style="font-weight:700">오늘의 베리트 · ${t.day}일째</span>
-        <h1 style="font-size:35px">${esc(t.range)}</h1>
+        <h1 style="font-size:39px">${esc(t.range)}</h1>
       </div>
       <div class="video" id="vbox">
         <img src="${yt(t.video)}" alt="">
         <button class="play" id="vplay" aria-label="오늘의 말씀 영상 재생"><span>${ico('play', '#C6E6A3', 24)}</span></button>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-top:-8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-top:-8px">
         <span class="muted">유튜브 베리트365</span>
         <span id="vstate">${w.done ? `<span class="done">${ico('check', '#2D7442', 14)}시청 완료</span>` : '<span class="muted">70% 넘게 보면 완료로 표시됩니다</span>'}</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <span style="font-size:17px;font-weight:700;color:var(--deep)">오늘 읽을 말씀 · 새번역</span>
-        ${chs.map(c => `<a class="chap" href="${bibleUrl(t.book, c)}" target="_blank" rel="noopener">${esc(t.range.replace(/\s*[\d-]+장$/, ''))} ${c}장 <span style="display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:16px;color:var(--ink-muted)">읽기 ${ico('ext', '#4E6348', 16)}</span></a>`).join('')}
-        <span class="muted" style="font-size:16px;line-height:1.6">새번역 본문은 대한성서공회 누리집에서 열립니다. 사용 허락을 받으면 앱 안에서 바로 읽도록 바꿉니다.</span>
+        <span style="font-size:20px;font-weight:700;color:var(--deep)">오늘 읽을 말씀 · 새번역</span>
+        ${chs.map(c => `<a class="chap" href="${bibleUrl(t.book, c)}" target="_blank" rel="noopener">${esc(t.range.replace(/\s*[\d-]+장$/, ''))} ${c}장 <span style="display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:18px;color:var(--ink-muted)">읽기 ${ico('ext', '#4E6348', 16)}</span></a>`).join('')}
+        <span class="muted" style="font-size:18px;line-height:1.6">새번역 본문은 대한성서공회 누리집에서 열립니다. 사용 허락을 받으면 앱 안에서 바로 읽도록 바꿉니다.</span>
       </div>
       <a class="btn btn-deep" href="#/record">${ico('pen', '#fff', 18)}나의 베리트 쓰기</a>
     </main>${tabbar('word')}`;
@@ -139,21 +139,21 @@
     const view = store.get('rview', 'me'), recs = store.get('records', []);
     // 내 기록 = 내가 쓴 모든 글, 우리 교회 = 교회·모두로 올린 글, 모두 = 모두로 올린 글
     const shown = recs.map((r, i) => ({ r, i })).reverse().filter(({ r }) => view === 'me' || (view === 'church' ? r.share === 'church' || r.share === 'all' : r.share === 'all')).slice(0, 20);
-    if (!shown.length) return '<p class="muted" style="margin:0;font-size:17px">아직 올린 글이 없습니다.</p>';
+    if (!shown.length) return '<p class="muted" style="margin:0;font-size:20px">아직 올린 글이 없습니다.</p>';
     return shown.map(({ r, i }) => {
       const open = i === recOpen, title = r.verse || r.note.split('\n')[0];
       return `<div style="border-radius:14px;border:1px solid ${open ? '#CFAE67' : 'rgba(238,244,234,.12)'};background:var(--surface);overflow:hidden">
         <button data-rec="${i}" aria-expanded="${open}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:0;background:none;color:var(--text);text-align:left">
-          <span style="flex-shrink:0;height:24px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:15px;display:flex;align-items:center">${esc(r.type)}</span>
-          <span style="flex:1;min-width:0;font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
-          <span class="muted" style="flex-shrink:0;font-size:15px">${esc(r.date.slice(5))}</span>
+          <span style="flex-shrink:0;height:24px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:17px;display:flex;align-items:center">${esc(r.type)}</span>
+          <span style="flex:1;min-width:0;font-size:23px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
+          <span class="muted" style="flex-shrink:0;font-size:17px">${esc(r.date.slice(5))}</span>
           <span style="flex-shrink:0;display:flex;transform:rotate(${open ? 90 : 0}deg)">${ico('next', '#9DB3A1', 16)}</span>
         </button>
         ${open ? `<div style="display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px">
-          <span class="muted" style="font-size:15px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
-          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:19px;line-height:1.6;background:var(--bg)">
+          <span class="muted" style="font-size:17px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
+          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:21px;line-height:1.6;background:var(--bg)">
             <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="recnote">내용</label><textarea id="recnote" style="min-height:200px;background:var(--bg)">${esc(r.note)}</textarea>`
-            : `<span class="serif" style="font-size:20px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
+            : `<span class="serif" style="font-size:23px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button data-recedit class="chip gchip${recEdit ? ' on' : ''}" aria-pressed="${recEdit}" style="height:44px">수정</button>
             <button data-recsave class="chip gchip" style="height:44px">저장</button>
@@ -168,29 +168,29 @@
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="eyebrow">${t ? esc(t.range) : ''}</span>
         <h1>나의 베리트</h1>
-        <span class="muted" style="font-size:17px;line-height:1.6">오늘 말씀 앞에서 받은 마음을 기록해 보세요.</span>
+        <span class="muted" style="font-size:20px;line-height:1.6">오늘 말씀 앞에서 받은 마음을 기록해 보세요.</span>
       </div>
       <div role="tablist" aria-label="기록 종류" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--surface)">
-        ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:40px;border:0;border-radius:10px;font-size:17px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
+        ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:40px;border:0;border-radius:10px;font-size:20px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="verse">제목</label>
-        <input type="text" id="verse" style="padding:8px 14px;font-size:19px;line-height:1.6"></div>
+        <input type="text" id="verse" style="padding:8px 14px;font-size:21px;line-height:1.6"></div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="note">${type === '기도' ? '나의 기도제목' : type === '감사' ? '오늘의 감사' : type === '간증' ? '나의 간증' : '하나님이 주신 말씀'}</label>
         <div style="position:relative;margin:0 -16px">
           <textarea id="note" style="min-height:max(260px,46vh);padding:14px 16px 84px;resize:none"${type === '묵상' ? ' placeholder="말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요."' : ''}></textarea>
-          <button data-save="me" class="gsave" aria-label="저장" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:24px;font-weight:800;line-height:1.15">저장</span><span style="font-size:13px;font-weight:700;line-height:1.1">Save</span></button>
+          <button data-save="me" class="gsave" aria-label="저장" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:27px;font-weight:800;line-height:1.15">저장</span><span style="font-size:15px;font-weight:700;line-height:1.1">Save</span></button>
         </div></div>
-      <span id="savenote" class="muted" style="font-size:16px;margin-top:-14px;text-align:center">저장한 글은 나만 볼 수 있습니다.</span>
+      <span id="savenote" class="muted" style="font-size:18px;margin-top:-14px;text-align:center">저장한 글은 나만 볼 수 있습니다.</span>
       <div style="display:flex;flex-direction:column;gap:8px">
         <span class="lab">나누면서 저장</span>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
-          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:60px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:20px;font-weight:700">${n}<span style="font-size:15px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
+          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:60px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:23px;font-weight:700">${n}<span style="font-size:17px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
         </div>
       </div>
       <div role="tablist" aria-label="기록 보기" class="chips" style="margin-top:6px">
         ${SHARE.map(([v, n]) => `<button class="chip${v === view ? ' on' : ''}" role="tab" aria-selected="${v === view}" data-rview="${v}">${v === 'me' ? '내 기록' : v === 'church' ? '우리 교회 나눔' : '모두의 나눔'}</button>`).join('')}
       </div>
-      ${view !== 'me' ? `<span class="muted" style="font-size:16px;line-height:1.6">로그인 기능이 열리면 이곳에 ${view === 'church' ? '새암교회 식구들' : '베리트365를 쓰는 모든 분들'}의 나눔이 함께 올라옵니다. 지금은 이 휴대폰에서 올린 글만 보입니다.</span>` : ''}
+      ${view !== 'me' ? `<span class="muted" style="font-size:18px;line-height:1.6">로그인 기능이 열리면 이곳에 ${view === 'church' ? '새암교회 식구들' : '베리트365를 쓰는 모든 분들'}의 나눔이 함께 올라옵니다. 지금은 이 휴대폰에서 올린 글만 보입니다.</span>` : ''}
       <div id="reclist" style="display:flex;flex-direction:column;gap:8px">${recList()}</div>
     </main>${tabbar('record')}`;
   }
@@ -213,22 +213,22 @@
     const chip = (on, attrs, label) => `<button class="chip${on ? ' on' : ''}" ${attrs}>${label}</button>`;
     const head = (title, back) => `<div style="display:flex;align-items:center;gap:8px">
         ${back ? `<button ${back} aria-label="뒤로" style="width:44px;height:44px;flex-shrink:0;border-radius:22px;border:1px solid rgba(238,244,234,.14);background:none;display:flex;align-items:center;justify-content:center">${ico('back', '#EEF4EA', 18)}</button>` : ''}
-        <h1 style="font-size:29px;flex:1;min-width:0">${title}</h1><span class="muted" style="font-size:16px;flex-shrink:0">개역한글</span></div>`;
+        <h1 style="font-size:33px;flex:1;min-width:0">${title}</h1><span class="muted" style="font-size:18px;flex-shrink:0">개역한글</span></div>`;
     // 오른쪽: 같은 곳을 다른 번역으로 (대한성서공회 누리집)
     const others = `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center">
-        <span class="muted" style="font-size:15px">다른 번역</span>
-        ${VERSIONS.map(([v, n]) => `<a href="${bibleUrl(b.code, chap, v)}" target="_blank" rel="noopener" style="height:30px;padding:0 11px;border-radius:15px;border:1px solid rgba(198,230,163,.45);color:var(--accent);font-size:16px;display:flex;align-items:center">${n}</a>`).join('')}</div>`;
+        <span class="muted" style="font-size:17px">다른 번역</span>
+        ${VERSIONS.map(([v, n]) => `<a href="${bibleUrl(b.code, chap, v)}" target="_blank" rel="noopener" style="height:30px;padding:0 11px;border-radius:15px;border:1px solid rgba(198,230,163,.45);color:var(--accent);font-size:18px;display:flex;align-items:center">${n}</a>`).join('')}</div>`;
     if (view === 'books') {
       const list = nt ? BOOKS.slice(39) : BOOKS.slice(0, 39);
       return `<main style="gap:16px">${head('성경')}
         <div class="chips" role="tablist" aria-label="구약 신약">${chip(!nt, 'data-bnt="0" role="tab"', '구약 39권')}${chip(nt, 'data-bnt="1" role="tab"', '신약 27권')}</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${list.map(x => `<button data-bbook="${x.code}" style="min-height:48px;border-radius:12px;border:0;background:${x === b ? 'var(--deep)' : 'var(--surface)'};color:var(--text);font-size:19px">${x.name}</button>`).join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${list.map(x => `<button data-bbook="${x.code}" style="min-height:48px;border-radius:12px;border:0;background:${x === b ? 'var(--deep)' : 'var(--surface)'};color:var(--text);font-size:21px">${x.name}</button>`).join('')}</div>
       </main>${tabbar('bible')}`;
     }
     if (view === 'chapters') {
       return `<main style="gap:16px">${head(b.name, 'data-bview="books"')}
-        <span class="muted" style="font-size:17px">장을 고르세요 · 모두 ${b.n}장</span>
-        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">${Array.from({ length: b.n }, (_, k) => `<button data-bchap="${k + 1}" style="height:46px;border-radius:12px;border:0;background:${k + 1 === chap ? 'var(--deep)' : 'var(--surface)'};color:var(--text);font-size:19px">${k + 1}</button>`).join('')}</div>
+        <span class="muted" style="font-size:20px">장을 고르세요 · 모두 ${b.n}장</span>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">${Array.from({ length: b.n }, (_, k) => `<button data-bchap="${k + 1}" style="height:46px;border-radius:12px;border:0;background:${k + 1 === chap ? 'var(--deep)' : 'var(--surface)'};color:var(--text);font-size:21px">${k + 1}</button>`).join('')}</div>
       </main>${tabbar('bible')}`;
     }
     const data = bibleCache[b.code];
@@ -245,7 +245,7 @@
     const mode = hasEasy ? store.get('bmode', 'both') : 'krv';
     const verseHtml = (t, k) => {
       const e = ez[k] || '';
-      const krv = `<span>${esc(t)}</span>`, easy = `<span style="font-family:var(--sans);font-size:21px;line-height:1.8;color:#2D5A3A">${esc(e)}</span>`;
+      const krv = `<span>${esc(t)}</span>`, easy = `<span style="font-family:var(--sans);font-size:24px;line-height:1.8;color:#2D5A3A">${esc(e)}</span>`;
       if (mode === 'easy' && e) return easy;
       if (mode === 'both' && e) return `${krv}<span style="display:block;margin-top:6px;padding-left:10px;border-left:3px solid #9FD07A">${easy}</span>`;
       return krv;
@@ -253,17 +253,17 @@
     return `<main style="gap:14px">${head(`${b.name} ${chap}장`, 'data-bview="chapters"')}
       ${others}
       ${hasEasy ? `<div class="chips" role="tablist" aria-label="보는 방식">${[['both', '함께 보기'], ['krv', '개역한글'], ['easy', '오늘의 말로']].map(([m, n]) => chip(m === mode, `data-bmode="${m}" role="tab" aria-selected="${m === mode}"`, n)).join('')}</div>
-      ${mode !== 'krv' ? '<span class="muted" style="font-size:15px;margin-top:-6px">오늘의 말로 풀어 읽기 — 성경 번역이 아니라, 개역한글을 오늘의 말로 풀어 이해를 돕는 글이에요.</span>' : ''}` : ''}
+      ${mode !== 'krv' ? '<span class="muted" style="font-size:17px;margin-top:-6px">오늘의 말로 풀어 읽기 — 성경 번역이 아니라, 개역한글을 오늘의 말로 풀어 이해를 돕는 글이에요.</span>' : ''}` : ''}
       ${ttsBar()}
-      ${vs.length ? `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch" aria-label="절로 가기">${vs.map((_, k) => `<button data-bverse="${k + 1}" style="flex-shrink:0;min-width:40px;height:36px;border-radius:18px;border:1px solid rgba(238,244,234,.16);background:${k + 1 === verse ? 'var(--accent)' : 'none'};color:${k + 1 === verse ? 'var(--bg)' : 'var(--soft)'};font-size:17px">${k + 1}절</button>`).join('')}</div>` : ''}
-      <article style="display:flex;flex-direction:column;gap:12px;padding:22px 20px;border-radius:18px;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:23px;line-height:1.9">
-        ${data ? vs.map((t, k) => `<p id="v${k + 1}" style="margin:0;cursor:pointer"><sup style="font-family:var(--sans);font-size:15px;color:var(--deep);margin-right:6px;font-weight:700">${k + 1}</sup>${verseHtml(t, k)}</p>`).join('') : '<p class="muted" style="margin:0">불러오는 중입니다…</p>'}
+      ${vs.length ? `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch" aria-label="절로 가기">${vs.map((_, k) => `<button data-bverse="${k + 1}" style="flex-shrink:0;min-width:40px;height:36px;border-radius:18px;border:1px solid rgba(238,244,234,.16);background:${k + 1 === verse ? 'var(--accent)' : 'none'};color:${k + 1 === verse ? 'var(--bg)' : 'var(--soft)'};font-size:20px">${k + 1}절</button>`).join('')}</div>` : ''}
+      <article style="display:flex;flex-direction:column;gap:12px;padding:22px 20px;border-radius:18px;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:26px;line-height:1.9">
+        ${data ? vs.map((t, k) => `<p id="v${k + 1}" style="margin:0;cursor:pointer"><sup style="font-family:var(--sans);font-size:17px;color:var(--deep);margin-right:6px;font-weight:700">${k + 1}</sup>${verseHtml(t, k)}</p>`).join('') : '<p class="muted" style="margin:0">불러오는 중입니다…</p>'}
       </article>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <button data-bmove="-1" class="btn btn-ghost" style="min-height:48px">${ico('back', '#EEF4EA', 16)}앞 장</button>
         <button data-bmove="1" class="btn btn-ghost" style="min-height:48px">다음 장${ico('next', '#EEF4EA', 16)}</button>
       </div>
-      <span class="muted" style="font-size:15px;text-align:center">개역한글판(1961) · 대한성서공회 · 저작권 보호기간 만료</span>
+      <span class="muted" style="font-size:17px;text-align:center">개역한글판(1961) · 대한성서공회 · 저작권 보호기간 만료</span>
     </main>${copyFab()}${ttsFab()}${tabbar('bible')}`;
   }
 
@@ -307,7 +307,7 @@
   }
   function ttsPos(ck) { const p = store.get('ttsPos', null); return p && p.k === ck && p.n > 1 ? p.n : 0; }
   function ttsBar() {
-    if (!synth) return '<span class="muted" style="font-size:16px">이 기기에서는 음성으로 읽어 주기를 쓸 수 없습니다.</span>';
+    if (!synth) return '<span class="muted" style="font-size:18px">이 기기에서는 음성으로 읽어 주기를 쓸 수 없습니다.</span>';
     const auto = store.get('autoRead', false), mode = store.get('ttsRep', 'off');
     // 여섯 단추를 세 칸씩 두 줄에 맞춘다 (좁은 화면에서는 글자가 조금 작아진다)
     const fit = 'height:46px;padding:0 2px;font-size:clamp(12px,3.7vw,17px);white-space:nowrap;overflow:hidden';
@@ -323,7 +323,7 @@
   // ---------- 한 절 복사: 본문의 절을 누르면 그 절에 금색 테두리가 생기고 왼쪽 아래에 동그란 '복사' 단추가 뜬다 ----------
   let copySel = 0;   // 고른 절 (없으면 0)
   function copyFab() {
-    return `<button id="vcopy" class="gfab" aria-label="고른 절 복사" style="position:fixed;z-index:6;left:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:33px;display:none;flex-direction:column;align-items:center;justify-content:center;color:#E8D28A"><span style="font-size:24px;font-weight:800;line-height:1.15">복사</span><span style="font-size:13px;font-weight:700;line-height:1.1">Copy</span></button>`;
+    return `<button id="vcopy" class="gfab" aria-label="고른 절 복사" style="position:fixed;z-index:6;left:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:33px;display:none;flex-direction:column;align-items:center;justify-content:center;color:#E8D28A"><span style="font-size:27px;font-weight:800;line-height:1.15">복사</span><span style="font-size:15px;font-weight:700;line-height:1.1">Copy</span></button>`;
   }
   function copyPaint() {
     document.querySelectorAll('article p[id]').forEach(p => p.classList.toggle('vsel', !!copySel && p.id === 'v' + copySel));   // 고른 절은 글자색만 조금 진하게
@@ -443,7 +443,7 @@
       // 점 색: 베리트 예배(영상) 형광 분홍 · 묵상(기록) 파랑 · 일정 연한 녹색
       const dot = c => `<i style="width:7px;height:7px;border-radius:4px;background:${c}"></i>`;
       cells.push(`<button data-day="${k}" aria-label="${cm}월 ${d}일${worship ? ', 베리트 예배' : ''}${med ? ', 묵상 기록' : ''}${ev ? `, 일정 ${ev}개` : ''}" aria-pressed="${isSel}" style="height:50px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0">
-        <span style="width:32px;height:32px;line-height:32px;border-radius:16px;font-size:19px;${isSel ? 'background:var(--accent);color:var(--bg);font-weight:700' : isToday ? 'border:1px solid var(--accent);color:var(--accent);font-weight:700' : `color:${dow === 0 ? '#E6A98F' : 'var(--text)'}`}">${d}</span>
+        <span style="width:32px;height:32px;line-height:32px;border-radius:16px;font-size:21px;${isSel ? 'background:var(--accent);color:var(--bg);font-weight:700' : isToday ? 'border:1px solid var(--accent);color:var(--accent);font-weight:700' : `color:${dow === 0 ? '#E6A98F' : 'var(--text)'}`}">${d}</span>
         <span style="display:flex;gap:3px;height:7px">${worship ? dot('#FF4FC4') : ''}${med ? dot('#4DA3FF') : ''}${ev ? dot('#C6E6A3') : ''}</span></button>`);
     }
     const sd = new Date(sel + 'T00:00:00+09:00'), selRecs = store.get('records', []).filter(r => r.date === sel);
@@ -458,49 +458,49 @@
       <div style="display:flex;flex-direction:column;gap:6px">
         <div style="display:flex;align-items:center;justify-content:space-between">
           <button data-cal="-1" aria-label="이전 달" style="width:44px;height:44px;border-radius:22px;border:1px solid rgba(238,244,234,.14);background:none;color:var(--text);display:flex;align-items:center;justify-content:center">${ico('back', '#EEF4EA', 18)}</button>
-          <span class="serif" style="font-size:25px;font-weight:700">${cy}년 ${cm}월</span>
+          <span class="serif" style="font-size:29px;font-weight:700">${cy}년 ${cm}월</span>
           <button data-cal="1" aria-label="다음 달" style="width:44px;height:44px;border-radius:22px;border:1px solid rgba(238,244,234,.14);background:none;color:var(--text);display:flex;align-items:center;justify-content:center">${ico('next', '#EEF4EA', 18)}</button>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:16px;color:var(--muted);padding-top:6px">${'일월화수목금토'.split('').map((d, i) => `<span style="${i ? '' : 'color:#E6A98F'}">${d}</span>`).join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:18px;color:var(--muted);padding-top:6px">${'일월화수목금토'.split('').map((d, i) => `<span style="${i ? '' : 'color:#E6A98F'}">${d}</span>`).join('')}</div>
         <div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center">${cells.join('')}</div>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:14px">
-        <span class="serif" style="font-size:23px;font-weight:700">${sd.getMonth() + 1}월 ${sd.getDate()}일 ${'일월화수목금토'[sd.getDay()]}요일</span>
-        <div style="display:flex;flex-direction:column;gap:6px;font-size:19px">
-          ${days.has(sel) ? `<span class="done" style="color:var(--accent);font-size:19px">${ico('check', '#C6E6A3', 16)}베리트 예배를 드렸습니다</span>` : `<span class="muted">${sel > today ? '아직 오지 않은 날입니다' : '이날은 베리트 예배 기록이 없습니다'}</span>`}
-          ${selW.done ? '<span class="muted" style="font-size:16px">· 말씀 영상 시청 완료</span>' : ''}
-          ${selRecs.map(r => `<span class="muted" style="font-size:16px">· ${esc(r.type)} 기록: ${esc(r.note.slice(0, 40))}${r.note.length > 40 ? '…' : ''}</span>`).join('')}
+        <span class="serif" style="font-size:26px;font-weight:700">${sd.getMonth() + 1}월 ${sd.getDate()}일 ${'일월화수목금토'[sd.getDay()]}요일</span>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:21px">
+          ${days.has(sel) ? `<span class="done" style="color:var(--accent);font-size:21px">${ico('check', '#C6E6A3', 16)}베리트 예배를 드렸습니다</span>` : `<span class="muted">${sel > today ? '아직 오지 않은 날입니다' : '이날은 베리트 예배 기록이 없습니다'}</span>`}
+          ${selW.done ? '<span class="muted" style="font-size:18px">· 말씀 영상 시청 완료</span>' : ''}
+          ${selRecs.map(r => `<span class="muted" style="font-size:18px">· ${esc(r.type)} 기록: ${esc(r.note.slice(0, 40))}${r.note.length > 40 ? '…' : ''}</span>`).join('')}
         </div>
         ${selPlan ? `<div style="display:flex;flex-direction:column;gap:8px">
           <div class="video" id="cbox"><img src="${yt(selPlan.video)}" alt="">
             <button class="play" id="cplay" data-vid="${esc(selPlan.video)}" aria-label="${esc(selPlan.range)} 베리트365 영상 재생"><span>${ico('play', '#C6E6A3', 22)}</span></button></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-            <span style="display:flex;flex-direction:column;gap:2px"><span class="eyebrow" style="font-size:15px">${selPlan.day}일째 베리트</span><span style="font-size:20px">${esc(selPlan.range)}</span></span>
+            <span style="display:flex;flex-direction:column;gap:2px"><span class="eyebrow" style="font-size:17px">${selPlan.day}일째 베리트</span><span style="font-size:23px">${esc(selPlan.range)}</span></span>
             ${selPlan.book ? `<a href="#/bible/${esc(selPlan.book)}/${selPlan.start}" class="chip" style="display:flex;align-items:center;flex-shrink:0">말씀 읽기</a>` : ''}
-          </div></div>` : `<span class="muted" style="font-size:16px">이날의 베리트365 영상을 찾지 못했어요.</span>`}
+          </div></div>` : `<span class="muted" style="font-size:18px">이날의 베리트365 영상을 찾지 못했어요.</span>`}
         <div style="height:1px;background:var(--line)"></div>
         ${selEv.map(e => e.id === editId
           // 누른 일정: 그 자리에서 바로 고친다
           ? `<div style="display:flex;flex-direction:column;gap:10px;margin:0 -10px;padding:12px 10px;border-radius:14px;background:rgba(198,230,163,.12)">
               <div style="display:flex;gap:8px">
                 <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="edtime">시간</label>
-                <input type="time" id="edtime" value="${esc(e.time)}" style="width:128px;flex-shrink:0;border-radius:12px;border:1px solid rgba(238,244,234,.14);background:var(--bg);color:var(--text);padding:0 6px;font-size:19px;color-scheme:dark">
+                <input type="time" id="edtime" value="${esc(e.time)}" style="width:128px;flex-shrink:0;border-radius:12px;border:1px solid rgba(238,244,234,.14);background:var(--bg);color:var(--text);padding:0 6px;font-size:21px;color-scheme:dark">
                 <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="edtext">일정 내용</label>
-                <input type="text" id="edtext" value="${esc(e.text)}" style="flex:1;min-width:0;font-family:var(--sans);font-size:20px;padding:12px 14px;background:var(--bg)">
+                <input type="text" id="edtext" value="${esc(e.text)}" style="flex:1;min-width:0;font-family:var(--sans);font-size:23px;padding:12px 14px;background:var(--bg)">
               </div>
               <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px">
-                <button id="edsave" class="btn btn-primary" style="min-height:44px;font-size:19px">고친 내용 저장</button>
-                <button data-evdel="${e.id}" class="btn btn-ghost" style="min-height:44px;font-size:19px">지우기</button>
-                <button data-evcancel="1" class="btn btn-ghost" style="min-height:44px;font-size:19px">닫기</button>
+                <button id="edsave" class="btn btn-primary" style="min-height:44px;font-size:21px">고친 내용 저장</button>
+                <button data-evdel="${e.id}" class="btn btn-ghost" style="min-height:44px;font-size:21px">지우기</button>
+                <button data-evcancel="1" class="btn btn-ghost" style="min-height:44px;font-size:21px">닫기</button>
               </div></div>`
           : `<button data-evedit="${e.id}" aria-label="${esc(e.text)} 일정 열기" style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0;border:0;background:none;color:var(--text);text-align:left;width:100%">
-              <span class="serif" style="width:52px;flex-shrink:0;color:var(--accent);font-weight:600;font-size:20px">${esc(e.time || '종일')}</span><span style="flex:1;font-size:20px">${esc(e.text)}</span>${ico('next', '#A9BBA5', 16)}</button>`).join('')}
-        ${selEv.length ? '<span class="muted" style="font-size:15px;margin-top:-6px">일정을 누르면 고치거나 지울 수 있습니다</span>' : '<span class="muted" style="font-size:17px">적어 둔 일정이 없습니다.</span>'}
+              <span class="serif" style="width:52px;flex-shrink:0;color:var(--accent);font-weight:600;font-size:23px">${esc(e.time || '종일')}</span><span style="flex:1;font-size:23px">${esc(e.text)}</span>${ico('next', '#A9BBA5', 16)}</button>`).join('')}
+        ${selEv.length ? '<span class="muted" style="font-size:17px;margin-top:-6px">일정을 누르면 고치거나 지울 수 있습니다</span>' : '<span class="muted" style="font-size:20px">적어 둔 일정이 없습니다.</span>'}
         <div style="display:flex;gap:8px">
           <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="evtime">시간</label>
-          <input type="time" id="evtime" style="width:128px;flex-shrink:0;border-radius:12px;border:1px solid rgba(238,244,234,.14);background:var(--bg);color:var(--text);padding:0 6px;font-size:19px;color-scheme:dark">
+          <input type="time" id="evtime" style="width:128px;flex-shrink:0;border-radius:12px;border:1px solid rgba(238,244,234,.14);background:var(--bg);color:var(--text);padding:0 6px;font-size:21px;color-scheme:dark">
           <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="evtext">일정 내용</label>
-          <input type="text" id="evtext" placeholder="새 일정 쓰기" style="flex:1;min-width:0;font-family:var(--sans);font-size:19px;padding:12px 14px;background:var(--bg)">
+          <input type="text" id="evtext" placeholder="새 일정 쓰기" style="flex:1;min-width:0;font-family:var(--sans);font-size:21px;padding:12px 14px;background:var(--bg)">
           <button id="evadd" aria-label="일정 넣기" style="width:48px;flex-shrink:0;border:0;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center">${ico('plus', '#11281A', 20)}</button>
         </div>
       </div>
@@ -511,18 +511,18 @@
     return `<main style="gap:22px">
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="eyebrow">SEAM CHURCH</span><h1>새암교회</h1>
-        <span class="muted" style="font-size:17px">교회를 누르면 그 교회의 소식·설교·예배로 들어갑니다.</span>
+        <span class="muted" style="font-size:20px">교회를 누르면 그 교회의 소식·설교·예배로 들어갑니다.</span>
       </div>
       ${D.churches.map((c, i) => `<a href="#/church/${c.id}" style="position:relative;height:200px;border-radius:22px;overflow:hidden;display:block">
         <img src="${esc(c.photo)}" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover">
         <span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,40,26,.05) 30%,rgba(17,40,26,.92))"></span>
         ${i === 0 ? '<span class="badge" style="top:14px;left:14px">새암교회</span>' : ''}
         <span style="position:absolute;left:20px;right:20px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end">
-          <span style="display:flex;flex-direction:column;gap:4px"><span class="serif" style="font-size:29px;font-weight:700">${esc(c.name)}</span>
-          <span style="font-size:16px;color:var(--soft)">${esc(c.area)} · ${esc(c.worship.slice(0, 2).map(w => w.time.replace('오전 ', '')).join(' · '))}</span></span>
+          <span style="display:flex;flex-direction:column;gap:4px"><span class="serif" style="font-size:33px;font-weight:700">${esc(c.name)}</span>
+          <span style="font-size:18px;color:var(--soft)">${esc(c.area)} · ${esc(c.worship.slice(0, 2).map(w => w.time.replace('오전 ', '')).join(' · '))}</span></span>
           <span style="width:40px;height:40px;border-radius:20px;background:rgba(238,244,234,.16);display:flex;align-items:center;justify-content:center">${ico('arrow', '#EEF4EA', 18)}</span>
         </span></a>`).join('')}
-      <a href="https://saechang888-code.github.io/seamchurch/location.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:25px;border:1px dashed rgba(198,230,163,.6);color:var(--accent);font-size:19px">우리 교회도 베리트와 함께하기 · 문의</a>
+      <a href="https://saechang888-code.github.io/seamchurch/location.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:25px;border:1px dashed rgba(198,230,163,.6);color:var(--accent);font-size:21px">우리 교회도 베리트와 함께하기 · 문의</a>
     </main>${tabbar('church')}`;
   }
 
@@ -533,23 +533,23 @@
     const sermonCard = s ? `<div style="display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--surface)">
         <div class="video" id="sbox" style="border-radius:0"><span class="badge">이주의 설교</span><img src="${yt(s.video)}" alt="">
           <button class="play" id="splay" aria-label="이주의 설교 영상 재생"><span>${ico('play', '#C6E6A3', 22)}</span></button></div>
-        <div style="display:flex;flex-direction:column;gap:3px;padding:12px 14px"><span class="serif" style="font-size:21px;font-weight:600">${esc(s.title)}</span>
-          <span class="muted" style="font-size:16px">${esc(s.when)} · ${esc(s.preacher)}</span></div></div>` : '';
+        <div style="display:flex;flex-direction:column;gap:3px;padding:12px 14px"><span class="serif" style="font-size:24px;font-weight:600">${esc(s.title)}</span>
+          <span class="muted" style="font-size:18px">${esc(s.when)} · ${esc(s.preacher)}</span></div></div>` : '';
     const body = {
       '소식': sermonCard + `<div class="list"><span class="lab" style="display:block;padding-bottom:4px">교회 소식</span>
-        ${c.news.map(n => `<a href="${esc(n.url)}" target="_blank" rel="noopener"><span style="width:48px;height:48px;border-radius:12px;background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:13px;color:var(--accent-hi)">${esc(n.month)}</span><span class="serif" style="font-size:23px;font-weight:700;line-height:1">${esc(n.day)}</span></span>
-          <span class="grow"><span style="font-size:20px">${esc(n.title)}</span><span class="sub">${esc(n.desc)}</span></span>${ico('next', '#A9BBA5', 16)}</a>`).join('')}</div>`,
+        ${c.news.map(n => `<a href="${esc(n.url)}" target="_blank" rel="noopener"><span style="width:48px;height:48px;border-radius:12px;background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:15px;color:var(--accent-hi)">${esc(n.month)}</span><span class="serif" style="font-size:26px;font-weight:700;line-height:1">${esc(n.day)}</span></span>
+          <span class="grow"><span style="font-size:23px">${esc(n.title)}</span><span class="sub">${esc(n.desc)}</span></span>${ico('next', '#A9BBA5', 16)}</a>`).join('')}</div>`,
       '설교': sermonCard + `<a class="btn btn-ghost" href="https://www.youtube.com/@seamvision" target="_blank" rel="noopener">지난 설교 모두 보기 (유튜브)</a>`,
-      '예배': `<div class="grid2" style="gap:10px">${c.worship.map(w => `<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span class="muted" style="font-size:16px">${esc(w.name)}</span><span class="serif" style="font-size:23px;font-weight:600">${esc(w.time)}</span></div>`).join('')}</div>
-        <div class="card" style="display:flex;flex-direction:column;gap:4px"><span class="muted" style="font-size:16px">주소</span><span style="font-size:19px;line-height:1.6">${esc(c.address)}</span></div>`,
-      '소개': `<div class="card" style="line-height:1.8;font-size:19px">${esc(c.denom)} ${esc(c.name)}입니다. ${esc(c.area)}에서 말씀과 기도로 함께 걸어갑니다.</div>
-        <div class="list">${c.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener"><span class="grow"><span style="font-size:20px">${esc(l.name)}</span></span>${ico('ext', '#A9BBA5', 16)}</a>`).join('')}</div>`
+      '예배': `<div class="grid2" style="gap:10px">${c.worship.map(w => `<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span class="muted" style="font-size:18px">${esc(w.name)}</span><span class="serif" style="font-size:26px;font-weight:600">${esc(w.time)}</span></div>`).join('')}</div>
+        <div class="card" style="display:flex;flex-direction:column;gap:4px"><span class="muted" style="font-size:18px">주소</span><span style="font-size:21px;line-height:1.6">${esc(c.address)}</span></div>`,
+      '소개': `<div class="card" style="line-height:1.8;font-size:21px">${esc(c.denom)} ${esc(c.name)}입니다. ${esc(c.area)}에서 말씀과 기도로 함께 걸어갑니다.</div>
+        <div class="list">${c.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener"><span class="grow"><span style="font-size:23px">${esc(l.name)}</span></span>${ico('ext', '#A9BBA5', 16)}</a>`).join('')}</div>`
     };
     return `<main style="gap:16px">
       <div class="hero"><img src="${esc(c.photo)}" alt="${esc(c.name)} 전경">
         <a href="#/church" class="back" aria-label="교회 목록으로">${ico('back', '#EEF4EA', 20)}</a>
-        <div class="cap"><span style="font-size:15px;letter-spacing:.26em;color:var(--accent)">${esc(c.en)}</span><span class="serif" style="font-size:37px;font-weight:700">${esc(c.name)}</span>
-        <span style="font-size:16px;color:var(--soft)">${esc(c.denom)} · ${esc(c.area)}</span></div></div>
+        <div class="cap"><span style="font-size:17px;letter-spacing:.26em;color:var(--accent)">${esc(c.en)}</span><span class="serif" style="font-size:42px;font-weight:700">${esc(c.name)}</span>
+        <span style="font-size:18px;color:var(--soft)">${esc(c.denom)} · ${esc(c.area)}</span></div></div>
       <div class="chips" role="tablist" aria-label="교회 메뉴">${Object.keys(body).map(k => `<button class="chip${k === tab ? ' on' : ''}" role="tab" aria-selected="${k === tab}" data-ctab="${k}">${k}</button>`).join('')}</div>
       ${body[tab] || body['소식']}
     </main>${tabbar('church')}`;
