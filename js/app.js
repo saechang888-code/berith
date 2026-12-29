@@ -120,7 +120,7 @@
     </main>${tabbar('home')}`;
   }
 
-  const TYPES = ['묵상', '기도', '감사', '간증', '전도', '암송'];
+  const TYPES = ['성경읽기', '묵상', '암송', '기도', '전도', '감사'];   // 수레바퀴 메뉴 차례 (예전 '간증' 글은 목록에 그대로 남는다)
   const SHARE = [['me', '나에게', '나만 보기'], ['church', '우리 교회에게', '교회 식구와'], ['all', '모두에게', '누구나 함께']];
   const SHARE_NAME = { me: '나에게', church: '우리 교회에게', all: '모두에게' };
   // ---------- 기록 목록: 한 줄(바)로 제목만 보이고, 누르면 펼쳐져 내용과 '수정'·'저장'이 나온다 ----------
@@ -152,8 +152,9 @@
       </div>`;
     }).join('');
   }
-  const NOTE_LABEL = { 기도: '나의 기도제목', 감사: '오늘의 감사', 간증: '나의 간증', 전도: '전도한 이야기', 암송: '암송한 말씀' };
-  const NOTE_HINT = { 묵상: '말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요.', 전도: '누구에게 어떻게 복음을 전했는지 적어 보세요.', 암송: '외운 말씀을 적어 보세요.' };
+  const NOTE_LABEL = { 성경읽기: '읽은 말씀', 기도: '나의 기도제목', 감사: '오늘의 감사', 간증: '나의 간증', 전도: '전도한 이야기', 암송: '암송한 말씀' };
+  const TYPE_SHORT = { 성경읽기: '읽기' };   // 날짜별 표의 좁은 칸에 쓰는 짧은 이름
+  const NOTE_HINT = { 성경읽기: '오늘 읽은 말씀과 마음에 남은 구절을 적어 보세요.', 묵상: '말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요.', 전도: '누구에게 어떻게 복음을 전했는지 적어 보세요.', 암송: '외운 말씀을 적어 보세요.' };
   // 날짜별 체크표: 최근 14일 동안 어느 날 무엇을 기록했는지 한눈에 본다 (내가 쓴 모든 글 기준)
   function recChecks() {
     const by = {}; store.get('records', []).forEach(r => { (by[r.date] = by[r.date] || new Set()).add(r.type); });
@@ -166,7 +167,7 @@
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">날짜별 기록</span><span class="muted" style="font-size:13px">최근 14일</span></div>
         <div role="table" aria-label="날짜별 기록 체크표" style="border-radius:14px;border:1px solid rgba(238,244,234,.12);background:var(--surface);overflow:hidden">
           <div role="row" style="display:grid;${cols};align-items:center;height:38px;background:rgba(0,0,0,.18);color:var(--accent);font-size:14px;font-weight:700;text-align:center">
-            <span role="columnheader" style="text-align:left;padding-left:12px">날짜</span>${TYPES.map(x => `<span role="columnheader">${x}</span>`).join('')}</div>
+            <span role="columnheader" style="text-align:left;padding-left:12px">날짜</span>${TYPES.map(x => `<span role="columnheader">${TYPE_SHORT[x] || x}</span>`).join('')}</div>
           ${rows.map((k, i) => { const set = by[k] || new Set(), dt = new Date(k + 'T00:00:00+09:00');
             return `<div role="row" style="display:grid;${cols};align-items:center;height:36px;border-top:1px solid rgba(238,244,234,.07);${i ? '' : 'background:rgba(198,230,163,.10)'}">
               <span role="rowheader" style="padding-left:12px;font-size:14px;${i ? 'color:var(--muted)' : 'color:var(--accent);font-weight:700'};white-space:nowrap">${Number(k.slice(5, 7))}/${Number(k.slice(8))} ${'일월화수목금토'[dt.getDay()]}</span>
@@ -175,7 +176,7 @@
       </div>`;
   }
   function viewRecord() {
-    const t = D.today, type = store.get('rtype', '묵상'), view = store.get('rview', 'me');
+    const t = D.today, type = TYPES.includes(store.get('rtype', '묵상')) ? store.get('rtype', '묵상') : '묵상', view = store.get('rview', 'me');
     return `<main class="recbig" style="gap:20px">
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="eyebrow">${t ? esc(t.range) : ''}</span>
@@ -879,7 +880,7 @@
       if (!note) { toast('받은 마음을 한 줄이라도 적어 주세요'); return; }
       const recs = store.get('records', []);
       const share = el.dataset.save;
-      const rec = { date: todayKey(), type: store.get('rtype', '묵상'), share, range: D.today ? D.today.range : '', verse: document.getElementById('verse').value.trim(), note, ts: Date.now() };
+      const rec = { date: todayKey(), type: TYPES.includes(store.get('rtype', '묵상')) ? store.get('rtype', '묵상') : '묵상', share, range: D.today ? D.today.range : '', verse: document.getElementById('verse').value.trim(), note, ts: Date.now() };
       recs.push(rec);
       store.set('records', recs); store.set('rview', share);
       toast(share === 'me' ? '저장되었습니다!' : share === 'church' ? '우리 교회에게 나눴습니다' : '모두에게 나눴습니다'); route();
