@@ -38,7 +38,7 @@
 
   function tabbar(on) {
     // 수레바퀴 = 묵상·기도·감사·간증·전도·암송 기록 화면 (예전의 '말씀'·'기록' 자리를 하나로 합침)
-    const t = [['home', '홈', 'home'], ['bible', '성경', 'bible'], ['record', '수레바퀴', 'wheel'], ['calendar', '일정', 'cal'], ['church', '교회+', 'church']];
+    const t = [['home', '홈', 'home'], ['bible', '성경', 'bible'], ['record', '수레바퀴', 'wheel'], ['calendar', '일정', 'cal'], ['church', '나의 교회+', 'church']];
     return `<nav class="tabbar" aria-label="주 메뉴">${t.map(([r, n, i]) =>
       `<a href="#/${r}" class="${on === r ? 'on' : ''}"${on === r ? ' aria-current="page"' : ''}>${ico(i)}${n}</a>`).join('')}</nav>`;
   }
