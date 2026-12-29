@@ -25,7 +25,8 @@
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', next: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>',
     play: '<path d="M8 5v14l11-7z"/>', pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
     heart: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
-    check: '<path d="M5 12l5 5 9-10"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    check: '<path d="M5 12l5 5 9-10"/>',
+    wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.64 5.64l4.8 4.8M13.56 13.56l4.8 4.8M18.36 5.64l-4.8 4.8M10.44 13.56l-4.8 4.8"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -35,7 +36,8 @@
   const ico = (n, color, size) => `<svg class="icon" width="${size || 22}" height="${size || 22}" viewBox="0 0 24 24" fill="none" stroke="${color || 'currentColor'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
   function tabbar(on) {
-    const t = [['home', '홈', 'home'], ['word', '말씀', 'book'], ['bible', '성경', 'bible'], ['record', '기록', 'mark'], ['calendar', '일정', 'cal'], ['church', '교회', 'church']];
+    // 수레바퀴 = 묵상·기도·감사·간증·전도·암송 기록 화면 (예전의 '말씀'·'기록' 자리를 하나로 합침)
+    const t = [['home', '홈', 'home'], ['record', '수레바퀴', 'wheel'], ['bible', '성경', 'bible'], ['calendar', '일정', 'cal'], ['church', '교회', 'church']];
     return `<nav class="tabbar" aria-label="주 메뉴">${t.map(([r, n, i]) =>
       `<a href="#/${r}" class="${on === r ? 'on' : ''}"${on === r ? ' aria-current="page"' : ''}>${ico(i)}${n}</a>`).join('')}</nav>`;
   }
@@ -86,51 +88,36 @@
         <span style="font-size:13px;color:var(--accent)">${dateLabel(todayKey())}${t ? ` · ${t.day}일째` : ''}</span>
         <h1 style="font-weight:600">오늘도 말씀 앞에<br>머무는 시간</h1>
       </div>
-      ${t ? `<a href="#/word" style="position:relative;display:flex;flex-direction:column;gap:14px;padding:26px 24px;border-radius:22px;background:var(--deep);overflow:hidden">
+      ${t ? `<div style="position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 24px;border-radius:22px;background:var(--deep);overflow:hidden">
         <svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true" style="position:absolute;right:-70px;top:-70px"><circle cx="110" cy="110" r="60" fill="none" stroke="rgba(238,244,234,.22)"/><circle cx="110" cy="110" r="90" fill="none" stroke="rgba(238,244,234,.14)"/><circle cx="110" cy="110" r="108" fill="none" stroke="rgba(238,244,234,.08)"/></svg>
-        <span style="font-size:12px;letter-spacing:.22em;font-weight:700;color:var(--accent-hi)">오늘의 베리트</span>
+        <span style="font-size:12px;letter-spacing:.22em;font-weight:700;color:var(--accent-hi)">오늘의 베리트 · ${t.day}일째</span>
         <span class="serif" style="font-size:25px;font-weight:700">${esc(t.range)}</span>
-        ${w.done ? `<span class="done" style="color:var(--accent-hi)">${ico('check', '#D9EFBF', 16)}오늘 말씀 영상 완료</span>` : ''}
-        <span style="align-self:flex-start;display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:20px;background:var(--text);color:var(--bg);font-size:14px;font-weight:700">영상 보고 읽기 ${ico('arrow', '#11281A', 16)}</span>
-      </a>` : `<div class="card muted">오늘의 말씀을 불러오는 중입니다…</div>`}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="video" id="vbox">
+          <img src="${yt(t.video)}" alt="">
+          <button class="play" id="vplay" aria-label="오늘의 말씀 영상 재생"><span>${ico('play', '#C6E6A3', 24)}</span></button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px">
+          <span class="muted">유튜브 베리트365</span>
+          <span id="vstate">${w.done ? `<span class="done" style="color:var(--accent)">${ico('check', '#C6E6A3', 14)}시청 완료</span>` : '<span class="muted">70% 넘게 보면 완료로 표시됩니다</span>'}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:13px;font-weight:700;color:var(--accent)">오늘 읽을 말씀 · 새번역</span>
+        ${dayItems(t).map(({ b, c }) => `<a class="chap" href="${bibleUrl(b.code, c)}" target="_blank" rel="noopener" style="background:var(--surface);border-color:rgba(238,244,234,.12);color:var(--text)">${esc(b.name)} ${c}${b.code === 'psa' ? '편' : '장'} <span style="display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;color:var(--muted)">읽기 ${ico('ext', '#A9BBA5', 16)}</span></a>`).join('')}
+        <span class="muted" style="font-size:12px;line-height:1.6">새번역 본문은 대한성서공회 누리집에서 열립니다. 사용 허락을 받으면 앱 안에서 바로 읽도록 바꿉니다.</span>
+      </div>` : `<div class="card muted">오늘의 말씀을 불러오는 중입니다…</div>`}
       ${t ? `<div class="card" style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">일 년 성경 통독</span><b>${t.day} / 365</b></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <span class="muted" style="font-size:12px">${t.dleft != null ? `완주까지 D-${t.dleft} · ` : ''}오늘부터 시작해도 함께 걸어요</span>
       </div>` : ''}
-      <a href="#/record" class="outline" style="display:flex;align-items:center;gap:14px">${ico('pen', '#C6E6A3')}<span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:500">나의 베리트</span><span class="muted" style="font-size:12px">오늘 받은 마음 기록</span></span>${ico('next', '#A9BBA5', 18)}</a>
+      <a href="#/record" class="outline" style="display:flex;align-items:center;gap:14px">${ico('wheel', '#C6E6A3')}<span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:500">수레바퀴</span><span class="muted" style="font-size:12px">묵상 · 기도 · 감사 · 간증 · 전도 · 암송 기록</span></span>${ico('next', '#A9BBA5', 18)}</a>
     </main>${tabbar('home')}`;
   }
 
-  function viewWord() {
-    document.body.classList.add('paper');
-    const t = D.today;
-    if (!t) return `<main><p class="muted">오늘의 말씀을 불러오는 중입니다…</p></main>${tabbar('word')}`;
-    const w = watched()[todayKey()] || {};
-    const items = dayItems(t);   // 오늘 읽을 말씀은 베리트 묵상 범위와 늘 같다
-    return `<main style="gap:18px;padding-top:20px">
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center">
-        <span class="eyebrow" style="font-weight:700">오늘의 베리트 · ${t.day}일째</span>
-        <h1 style="font-size:26px">${esc(t.range)}</h1>
-      </div>
-      <div class="video" id="vbox">
-        <img src="${yt(t.video)}" alt="">
-        <button class="play" id="vplay" aria-label="오늘의 말씀 영상 재생"><span>${ico('play', '#C6E6A3', 24)}</span></button>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:-8px">
-        <span class="muted">유튜브 베리트365</span>
-        <span id="vstate">${w.done ? `<span class="done">${ico('check', '#2D7442', 14)}시청 완료</span>` : '<span class="muted">70% 넘게 보면 완료로 표시됩니다</span>'}</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <span style="font-size:13px;font-weight:700;color:var(--deep)">오늘 읽을 말씀 · 새번역</span>
-        ${items.map(({ b, c }) => `<a class="chap" href="${bibleUrl(b.code, c)}" target="_blank" rel="noopener">${esc(b.name)} ${c}${b.code === 'psa' ? '편' : '장'} <span style="display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;color:var(--ink-muted)">읽기 ${ico('ext', '#4E6348', 16)}</span></a>`).join('')}
-        <span class="muted" style="font-size:12px;line-height:1.6">새번역 본문은 대한성서공회 누리집에서 열립니다. 사용 허락을 받으면 앱 안에서 바로 읽도록 바꿉니다.</span>
-      </div>
-      <a class="btn btn-deep" href="#/record">${ico('pen', '#fff', 18)}나의 베리트 쓰기</a>
-    </main>${tabbar('word')}`;
-  }
-
-  const TYPES = ['묵상', '기도', '감사', '간증'];
+  const TYPES = ['묵상', '기도', '감사', '간증', '전도', '암송'];
   const SHARE = [['me', '나에게', '나만 보기'], ['church', '우리 교회에게', '교회 식구와'], ['all', '모두에게', '누구나 함께']];
   const SHARE_NAME = { me: '나에게', church: '우리 교회에게', all: '모두에게' };
   // ---------- 기록 목록: 한 줄(바)로 제목만 보이고, 누르면 펼쳐져 내용과 '수정'·'저장'이 나온다 ----------
@@ -139,21 +126,21 @@
     const view = store.get('rview', 'me'), recs = store.get('records', []);
     // 내 기록 = 내가 쓴 모든 글, 우리 교회 = 교회·모두로 올린 글, 모두 = 모두로 올린 글
     const shown = recs.map((r, i) => ({ r, i })).reverse().filter(({ r }) => view === 'me' || (view === 'church' ? r.share === 'church' || r.share === 'all' : r.share === 'all')).slice(0, 20);
-    if (!shown.length) return '<p class="muted" style="margin:0;font-size:14px">아직 올린 글이 없습니다.</p>';
+    if (!shown.length) return '<p class="muted" style="margin:0;font-size:17px">아직 올린 글이 없습니다.</p>';
     return shown.map(({ r, i }) => {
       const open = i === recOpen, title = r.verse || r.note.split('\n')[0];
       return `<div style="border-radius:14px;border:1px solid ${open ? '#CFAE67' : 'rgba(238,244,234,.12)'};background:var(--surface);overflow:hidden">
         <button data-rec="${i}" aria-expanded="${open}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:0;background:none;color:var(--text);text-align:left">
-          <span style="flex-shrink:0;height:24px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:12px;display:flex;align-items:center">${esc(r.type)}</span>
-          <span style="flex:1;min-width:0;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
-          <span class="muted" style="flex-shrink:0;font-size:12px">${esc(r.date.slice(5))}</span>
+          <span style="flex-shrink:0;height:24px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:14px;display:flex;align-items:center">${esc(r.type)}</span>
+          <span style="flex:1;min-width:0;font-size:19px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
+          <span class="muted" style="flex-shrink:0;font-size:14px">${esc(r.date.slice(5))}</span>
           <span style="flex-shrink:0;display:flex;transform:rotate(${open ? 90 : 0}deg)">${ico('next', '#9DB3A1', 16)}</span>
         </button>
         ${open ? `<div style="display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px">
-          <span class="muted" style="font-size:12px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
-          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:15px;line-height:1.6;background:var(--bg)">
+          <span class="muted" style="font-size:14px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
+          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:18px;line-height:1.6;background:var(--bg)">
             <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="recnote">내용</label><textarea id="recnote" style="min-height:200px;background:var(--bg)">${esc(r.note)}</textarea>`
-            : `<span class="serif" style="font-size:16px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
+            : `<span class="serif" style="font-size:19px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button data-recedit class="chip gchip${recEdit ? ' on' : ''}" aria-pressed="${recEdit}" style="height:44px">수정</button>
             <button data-recsave class="chip gchip" style="height:44px">저장</button>
@@ -162,35 +149,58 @@
       </div>`;
     }).join('');
   }
+  const NOTE_LABEL = { 기도: '나의 기도제목', 감사: '오늘의 감사', 간증: '나의 간증', 전도: '전도한 이야기', 암송: '암송한 말씀' };
+  const NOTE_HINT = { 묵상: '말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요.', 전도: '누구에게 어떻게 복음을 전했는지 적어 보세요.', 암송: '외운 말씀을 적어 보세요.' };
+  // 날짜별 체크표: 최근 14일 동안 어느 날 무엇을 기록했는지 한눈에 본다 (내가 쓴 모든 글 기준)
+  function recChecks() {
+    const by = {}; store.get('records', []).forEach(r => { (by[r.date] = by[r.date] || new Set()).add(r.type); });
+    const [y, m, d] = todayKey().split('-').map(Number), rows = [];
+    for (let i = 0; i < 14; i++) rows.push(new Date(Date.UTC(y, m - 1, d - i)).toISOString().slice(0, 10));
+    const cols = `grid-template-columns:76px repeat(${TYPES.length},1fr)`;
+    const mark = on => on ? `<span style="width:24px;height:24px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center">${ico('check', '#11281A', 15)}</span>`
+      : '<span style="width:7px;height:7px;border-radius:4px;background:rgba(238,244,234,.16)"></span>';
+    return `<div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">날짜별 기록</span><span class="muted" style="font-size:13px">최근 14일</span></div>
+        <div role="table" aria-label="날짜별 기록 체크표" style="border-radius:14px;border:1px solid rgba(238,244,234,.12);background:var(--surface);overflow:hidden">
+          <div role="row" style="display:grid;${cols};align-items:center;height:38px;background:rgba(0,0,0,.18);color:var(--accent);font-size:14px;font-weight:700;text-align:center">
+            <span role="columnheader" style="text-align:left;padding-left:12px">날짜</span>${TYPES.map(x => `<span role="columnheader">${x}</span>`).join('')}</div>
+          ${rows.map((k, i) => { const set = by[k] || new Set(), dt = new Date(k + 'T00:00:00+09:00');
+            return `<div role="row" style="display:grid;${cols};align-items:center;height:36px;border-top:1px solid rgba(238,244,234,.07);${i ? '' : 'background:rgba(198,230,163,.10)'}">
+              <span role="rowheader" style="padding-left:12px;font-size:14px;${i ? 'color:var(--muted)' : 'color:var(--accent);font-weight:700'};white-space:nowrap">${Number(k.slice(5, 7))}/${Number(k.slice(8))} ${'일월화수목금토'[dt.getDay()]}</span>
+              ${TYPES.map(x => `<span role="cell" aria-label="${x} ${set.has(x) ? '기록함' : '없음'}" style="display:flex;justify-content:center">${mark(set.has(x))}</span>`).join('')}</div>`; }).join('')}
+        </div>
+      </div>`;
+  }
   function viewRecord() {
     const t = D.today, type = store.get('rtype', '묵상'), view = store.get('rview', 'me');
     return `<main class="recbig" style="gap:20px">
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="eyebrow">${t ? esc(t.range) : ''}</span>
         <h1>나의 베리트</h1>
-        <span class="muted" style="font-size:14px;line-height:1.6">오늘 말씀 앞에서 받은 마음을 기록해 보세요.</span>
+        <span class="muted" style="font-size:17px;line-height:1.6">오늘 말씀 앞에서 받은 마음을 기록해 보세요.</span>
       </div>
-      <div role="tablist" aria-label="기록 종류" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--surface)">
-        ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:40px;border:0;border-radius:10px;font-size:14px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
+      <div role="tablist" aria-label="기록 종류" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:16px;background:var(--surface)">
+        ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:46px;border:0;border-radius:11px;font-size:17px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="verse">제목</label>
-        <input type="text" id="verse" style="padding:8px 14px;font-size:15px;line-height:1.6"></div>
-      <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="note">${type === '기도' ? '나의 기도제목' : type === '감사' ? '오늘의 감사' : type === '간증' ? '나의 간증' : '하나님이 주신 말씀'}</label>
+        <input type="text" id="verse" style="padding:8px 14px;font-size:18px;line-height:1.6"></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="note">${NOTE_LABEL[type] || '하나님이 주신 말씀'}</label>
         <div style="position:relative;margin:0 -16px">
-          <textarea id="note" style="min-height:max(260px,46vh);padding:14px 16px 84px;resize:none"${type === '묵상' ? ' placeholder="말씀을 붙여 넣으시고 묵상한 내용을 적어 보세요."' : ''}></textarea>
-          <button data-save="me" class="gsave" aria-label="저장" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:18px;font-weight:800;line-height:1.15">저장</span><span style="font-size:10px;font-weight:700;line-height:1.1">Save</span></button>
+          <textarea id="note" style="min-height:max(260px,46vh);padding:14px 16px 84px;resize:none"${NOTE_HINT[type] ? ` placeholder="${NOTE_HINT[type]}"` : ''}></textarea>
+          <button data-save="me" class="gsave" aria-label="저장" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:22px;font-weight:800;line-height:1.15">저장</span><span style="font-size:12px;font-weight:700;line-height:1.1">Save</span></button>
         </div></div>
-      <span id="savenote" class="muted" style="font-size:13px;margin-top:-14px;text-align:center">저장한 글은 나만 볼 수 있습니다.</span>
+      <span id="savenote" class="muted" style="font-size:16px;margin-top:-14px;text-align:center">저장한 글은 나만 볼 수 있습니다.</span>
       <div style="display:flex;flex-direction:column;gap:8px">
         <span class="lab">나누면서 저장</span>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
-          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:60px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:16px;font-weight:700">${n}<span style="font-size:12px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
+          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:60px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:19px;font-weight:700">${n}<span style="font-size:14px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
         </div>
       </div>
+      ${recChecks()}
       <div role="tablist" aria-label="기록 보기" class="chips" style="margin-top:6px">
         ${SHARE.map(([v, n]) => `<button class="chip${v === view ? ' on' : ''}" role="tab" aria-selected="${v === view}" data-rview="${v}">${v === 'me' ? '내 기록' : v === 'church' ? '우리 교회 나눔' : '모두의 나눔'}</button>`).join('')}
       </div>
-      ${view !== 'me' ? `<span class="muted" style="font-size:13px;line-height:1.6">로그인 기능이 열리면 이곳에 ${view === 'church' ? '새암교회 식구들' : '베리트365를 쓰는 모든 분들'}의 나눔이 함께 올라옵니다. 지금은 이 휴대폰에서 올린 글만 보입니다.</span>` : ''}
+      ${view !== 'me' ? `<span class="muted" style="font-size:16px;line-height:1.6">로그인 기능이 열리면 이곳에 ${view === 'church' ? '새암교회 식구들' : '베리트365를 쓰는 모든 분들'}의 나눔이 함께 올라옵니다. 지금은 이 휴대폰에서 올린 글만 보입니다.</span>` : ''}
       <div id="reclist" style="display:flex;flex-direction:column;gap:8px">${recList()}</div>
     </main>${tabbar('record')}`;
   }
@@ -454,6 +464,17 @@
     return set;
   }
   const ymd = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  // 일정 한 건: { id, time, title, text(내용) } — 예전에 적은 일정은 text 가 제목이다
+  const evTitle = e => e.title || e.text || '', evBody = e => e.title ? (e.text || '') : '';
+  function evFields(pre, e) {   // 제목 → 내용 → 시간 차례로 적는다 (pre: 'ev' 새 일정, 'ed' 고치기)
+    const box = 'border-radius:12px;border:1px solid rgba(238,244,234,.14);background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6';
+    return `<label class="lab" for="${pre}title">제목</label>
+          <input type="text" id="${pre}title" value="${e ? esc(evTitle(e)) : ''}" placeholder="일정 제목" style="${box};padding:10px 14px">
+          <label class="lab" for="${pre}text">내용</label>
+          <textarea id="${pre}text" placeholder="내용" style="${box};min-height:92px;padding:10px 14px">${e ? esc(evBody(e)) : ''}</textarea>
+          <label class="lab" for="${pre}time">시간</label>
+          <input type="time" id="${pre}time" value="${e ? esc(e.time || '') : ''}" style="${box};height:46px;width:160px;padding:0 12px;color-scheme:dark">`;
+  }
   function viewCalendar() {
     const today = todayKey(), sel = store.get('calSel', today);
     const [cy, cm] = store.get('calMonth', today.slice(0, 7)).split('-').map(Number);
@@ -502,37 +523,28 @@
           ${selW.done ? '<span class="muted" style="font-size:12px">· 말씀 영상 시청 완료</span>' : ''}
           ${selRecs.map(r => `<span class="muted" style="font-size:12px">· ${esc(r.type)} 기록: ${esc(r.note.slice(0, 40))}${r.note.length > 40 ? '…' : ''}</span>`).join('')}
         </div>
-        ${selPlan ? `<div style="display:flex;flex-direction:column;gap:8px">
-          <div class="video" id="cbox"><img src="${yt(selPlan.video)}" alt="">
-            <button class="play" id="cplay" data-vid="${esc(selPlan.video)}" aria-label="${esc(selPlan.range)} 베리트365 영상 재생"><span>${ico('play', '#C6E6A3', 22)}</span></button></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        ${selPlan ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
             <span style="display:flex;flex-direction:column;gap:2px"><span class="eyebrow" style="font-size:11px">${selPlan.day}일째 베리트</span><span style="font-size:15px">${esc(selPlan.range)}</span></span>
             ${selPlan.book ? `<a href="#/bible/${esc(selPlan.book)}/${selPlan.start}" class="chip" style="display:flex;align-items:center;flex-shrink:0">말씀 읽기</a>` : ''}
-          </div></div>` : `<span class="muted" style="font-size:12px">이날의 베리트365 영상을 찾지 못했어요.</span>`}
+          </div>` : ''}
         <div style="height:1px;background:var(--line)"></div>
         ${selEv.map(e => e.id === editId
-          // 누른 일정: 그 자리에서 바로 고친다
-          ? `<div style="display:flex;flex-direction:column;gap:10px;margin:0 -10px;padding:12px 10px;border-radius:14px;background:rgba(198,230,163,.12)">
-              <div style="display:flex;gap:8px">
-                <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="edtime">시간</label>
-                <input type="time" id="edtime" value="${esc(e.time)}" style="width:128px;flex-shrink:0;border-radius:12px;border:1px solid rgba(238,244,234,.14);background:var(--bg);color:var(--text);padding:0 6px;font-size:14px;color-scheme:dark">
-                <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="edtext">일정 내용</label>
-                <input type="text" id="edtext" value="${esc(e.text)}" style="flex:1;min-width:0;font-family:var(--sans);font-size:15px;padding:12px 14px;background:var(--bg)">
-              </div>
-              <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px">
-                <button id="edsave" class="btn btn-primary" style="min-height:44px;font-size:14px">고친 내용 저장</button>
-                <button data-evdel="${e.id}" class="btn btn-ghost" style="min-height:44px;font-size:14px">지우기</button>
-                <button data-evcancel="1" class="btn btn-ghost" style="min-height:44px;font-size:14px">닫기</button>
+          // 누른 일정: 그 자리에서 바로 고친다 (제목 · 내용 · 시간)
+          ? `<div style="display:flex;flex-direction:column;gap:8px;margin:0 -10px;padding:12px 10px;border-radius:14px;background:rgba(198,230,163,.12)">
+              ${evFields('ed', e)}
+              <div style="display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px;margin-top:4px">
+                <button id="edsave" class="btn btn-primary" style="min-height:44px;font-size:14px;padding:0 8px;white-space:nowrap">고친 내용 저장</button>
+                <button data-evdel="${e.id}" class="btn btn-ghost" style="min-height:44px;font-size:14px;padding:0 8px;white-space:nowrap">지우기</button>
+                <button data-evcancel="1" class="btn btn-ghost" style="min-height:44px;font-size:14px;padding:0 8px;white-space:nowrap">닫기</button>
               </div></div>`
-          : `<button data-evedit="${e.id}" aria-label="${esc(e.text)} 일정 열기" style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0;border:0;background:none;color:var(--text);text-align:left;width:100%">
-              <span class="serif" style="width:52px;flex-shrink:0;color:var(--accent);font-weight:600;font-size:15px">${esc(e.time || '종일')}</span><span style="flex:1;font-size:15px">${esc(e.text)}</span>${ico('next', '#A9BBA5', 16)}</button>`).join('')}
+          : `<button data-evedit="${e.id}" aria-label="${esc(evTitle(e))} 일정 열기" style="display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;border:0;background:none;color:var(--text);text-align:left;width:100%">
+              <span class="serif" style="width:52px;flex-shrink:0;color:var(--accent);font-weight:600;font-size:15px">${esc(e.time || '종일')}</span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">${esc(evTitle(e))}</span>${evBody(e) ? `<span class="muted" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(evBody(e).split('\n')[0])}</span>` : ''}</span>${ico('next', '#A9BBA5', 16)}</button>`).join('')}
         ${selEv.length ? '<span class="muted" style="font-size:11px;margin-top:-6px">일정을 누르면 고치거나 지울 수 있습니다</span>' : '<span class="muted" style="font-size:13px">적어 둔 일정이 없습니다.</span>'}
-        <div style="display:flex;gap:8px">
-          <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="evtime">시간</label>
-          <input type="time" id="evtime" style="width:128px;flex-shrink:0;border-radius:12px;border:1px solid rgba(238,244,234,.14);background:var(--bg);color:var(--text);padding:0 6px;font-size:14px;color-scheme:dark">
-          <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="evtext">일정 내용</label>
-          <input type="text" id="evtext" placeholder="새 일정 쓰기" style="flex:1;min-width:0;font-family:var(--sans);font-size:14px;padding:12px 14px;background:var(--bg)">
-          <button id="evadd" aria-label="일정 넣기" style="width:48px;flex-shrink:0;border:0;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center">${ico('plus', '#11281A', 20)}</button>
+        <div id="evform" style="display:flex;flex-direction:column;gap:8px">
+          <span class="serif" style="font-size:15px;font-weight:700;color:var(--accent)">새 일정</span>
+          ${evFields('ev', null)}
+          <button id="evadd" class="btn btn-primary" style="min-height:48px;font-size:15px;margin-top:4px">일정 저장</button>
         </div>
       </div>
     </main>${tabbar('calendar')}`;
@@ -614,7 +626,7 @@
               last = cur;
               if (!w.done && dur > 0 && w.sec >= dur * 0.7) {
                 w.done = true; toast('오늘 말씀 영상을 다 보셨어요');
-                const st = document.getElementById('vstate'); if (st) st.innerHTML = `<span class="done">${ico('check', '#2D7442', 14)}시청 완료</span>`;
+                const st = document.getElementById('vstate'); if (st) st.innerHTML = `<span class="done" style="color:var(--accent)">${ico('check', '#C6E6A3', 14)}시청 완료</span>`;
               }
               all[k] = w; store.set('watched', all);
             }, 1000);
@@ -630,9 +642,10 @@
     if (!h && store.get('started', false)) { location.replace('#/home'); return; }
     document.body.classList.remove('paper');
     const [a, b, c] = h.split('/');
+    if (a === 'word') { location.replace('#/home'); return; }   // 예전 '말씀' 화면은 홈으로 옮겼다
     copySel = 0;   // 화면을 새로 그리면 고른 절은 풀린다
     if (a === 'bible' && b) { setBible({ book: b, chap: Number(c) || 1, view: 'read', verse: 0 }); history.replaceState(null, '', '#/bible'); }   // #/bible/jhn/3 처럼 바로 열기
-    $app.innerHTML = !a || a === 'start' ? viewStart() : a === 'login' ? viewLogin() : a === 'word' ? viewWord() : a === 'record' ? viewRecord() : a === 'calendar' ? viewCalendar() : a === 'bible' ? viewBible()
+    $app.innerHTML = !a || a === 'start' ? viewStart() : a === 'login' ? viewLogin() : a === 'record' ? viewRecord() : a === 'calendar' ? viewCalendar() : a === 'bible' ? viewBible()
       : a === 'church' ? (b ? viewChurch(b) : viewChurches()) : viewHome();
     document.querySelector('meta[name=theme-color]').content = document.body.classList.contains('paper') ? '#F2F8EC' : '#11281A';
     window.scrollTo(0, 0);
@@ -711,10 +724,14 @@
     }
     const el = e.target.closest('[data-start],[data-type],[data-save],[data-rview],[data-ctab],[data-day],[data-cal],[data-evdel],[data-evedit],[data-evcancel],#evadd,#edsave,#vplay,#splay,#cplay');
     if (!el) return;
-    if (el.dataset.day) { store.set('calSel', el.dataset.day); store.set('evEdit', null); route(); return; }
+    if (el.dataset.day) {   // 날짜를 누르면 그날의 일정 쓰는 곳이 보이게 내려간다
+      store.set('calSel', el.dataset.day); store.set('evEdit', null); route();
+      const f = document.getElementById('evform'); if (f) f.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (el.dataset.evedit || el.dataset.evcancel) {
       store.set('evEdit', el.dataset.evedit || null); route();
-      const t = document.getElementById('edtext'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+      const t = document.getElementById('edtitle'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
       return;
     }
     if (el.dataset.cal) {
@@ -725,15 +742,15 @@
     if (el.id === 'evadd' || el.id === 'edsave' || el.dataset.evdel) {
       const sel = store.get('calSel', todayKey()), ev = store.get('events', {});
       if (el.id === 'evadd') {
-        const text = document.getElementById('evtext').value.trim();
-        if (!text) { toast('일정 내용을 적어 주세요'); return; }
-        (ev[sel] = ev[sel] || []).push({ id: Date.now().toString(36), time: document.getElementById('evtime').value, text });
-        toast('일정을 넣었습니다');
+        const title = document.getElementById('evtitle').value.trim();
+        if (!title) { toast('일정 제목을 적어 주세요'); return; }
+        (ev[sel] = ev[sel] || []).push({ id: Date.now().toString(36), time: document.getElementById('evtime').value, title, text: document.getElementById('evtext').value.trim() });
+        toast('일정을 저장했습니다');
       } else if (el.id === 'edsave') {
-        const text = document.getElementById('edtext').value.trim();
-        if (!text) { toast('일정 내용을 적어 주세요'); return; }
+        const title = document.getElementById('edtitle').value.trim();
+        if (!title) { toast('일정 제목을 적어 주세요'); return; }
         const found = (ev[sel] || []).find(x => x.id === store.get('evEdit', null));
-        if (found) { found.time = document.getElementById('edtime').value; found.text = text; toast('일정을 고쳤습니다'); }
+        if (found) { found.time = document.getElementById('edtime').value; found.title = title; found.text = document.getElementById('edtext').value.trim(); toast('일정을 고쳤습니다'); }
         store.set('evEdit', null);
       } else {
         ev[sel] = (ev[sel] || []).filter(x => x.id !== el.dataset.evdel);
