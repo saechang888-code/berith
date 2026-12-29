@@ -26,6 +26,7 @@
     play: '<path d="M8 5v14l11-7z"/>', pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
     heart: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
     check: '<path d="M5 12l5 5 9-10"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     gift: '<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 10h18M12 10v10M12 10c-2.6 0-4.6-.9-4.6-2.9 0-2.6 3.2-2.8 4.6 2.9zm0 0c2.6 0 4.6-.9 4.6-2.9 0-2.6-3.2-2.8-4.6 2.9z"/>',
     wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.64 5.64l4.8 4.8M13.56 13.56l4.8 4.8M18.36 5.64l-4.8 4.8M10.44 13.56l-4.8 4.8"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
@@ -40,7 +41,8 @@
     // 수레바퀴 = 묵상·기도·감사·간증·전도·암송 기록 화면 (예전의 '말씀'·'기록' 자리를 하나로 합침)
     const t = [['home', '홈', 'home'], ['bible', '성경', 'bible'], ['record', '수레바퀴', 'wheel'], ['calendar', '일정', 'cal'], ['church', '나의 교회+', 'church']];
     return `<nav class="tabbar" aria-label="주 메뉴">${t.map(([r, n, i]) =>
-      `<a href="#/${r}" class="${on === r ? 'on' : ''}"${on === r ? ' aria-current="page"' : ''}>${ico(i)}${n}</a>`).join('')}</nav>`;
+      // 이름이 긴 메뉴(나의 교회+)는 글자가 옆으로 넘치지 않게 조금 작게
+      `<a href="#/${r}" class="${on === r ? 'on' : ''}"${on === r ? ' aria-current="page"' : ''}${n.length > 4 ? ' style="font-size:11.5px;letter-spacing:-.05em"' : ''}>${ico(i)}${n}</a>`).join('')}</nav>`;
   }
   const yt = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
   const bibleUrl = (book, ch, ver) => `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=${ver || 'SAENEW'}&book=${String(book).toLowerCase()}&chap=${ch}`;
@@ -133,7 +135,7 @@
       return `<div style="border-radius:14px;border:1px solid ${open ? '#CFAE67' : 'rgba(238,244,234,.12)'};background:var(--surface);overflow:hidden">
         <button data-rec="${i}" aria-expanded="${open}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:0;background:none;color:var(--text);text-align:left">
           <span style="flex-shrink:0;height:24px;padding:0 10px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:14px;display:flex;align-items:center">${esc(r.type)}</span>
-          <span style="flex:1;min-width:0;font-size:19px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
+          <span style="flex:1;min-width:0;font-size:14px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</span>
           <span class="muted" style="flex-shrink:0;font-size:14px">${esc(r.date.slice(5))}</span>
           <span style="flex-shrink:0;display:flex;transform:rotate(${open ? 90 : 0}deg)">${ico('next', '#9DB3A1', 16)}</span>
         </button>
@@ -250,16 +252,81 @@
     return { b, chap: Math.min(Math.max(1, s.chap), b.n), view: s.view || 'read', nt: s.nt != null ? s.nt : BOOKS.indexOf(b) >= 39, verse: s.verse || 0 };
   }
   const setBible = o => store.set('bible', Object.assign({}, store.get('bible', {}), o));
+  // ---------- 성경 낱말 검색: 개역한글과 「오늘의 말로」를 함께 찾는다 ----------
+  // 찾을 곳(전체·구약·신약·지금 책)의 책만 그때 불러온다. 여러 낱말을 띄어 쓰면 모두 들어 있는 절을 찾는다.
+  const bs = { q: '', scope: 'all', ver: 'both', res: null, busy: false, prog: '', shown: 100, run: 0, from: 'read', failed: 0 };
+  function searchBooks() {
+    return bs.scope === 'ot' ? BOOKS.slice(0, 39) : bs.scope === 'nt' ? BOOKS.slice(39) : bs.scope === 'book' ? [bibleSpot().b] : BOOKS;
+  }
+  function searchResults() {
+    if (bs.busy) return `<p class="muted" style="margin:0;font-size:14px">성경을 불러오며 찾는 중입니다… ${esc(bs.prog)}</p>`;
+    if (!bs.res) return '<p class="muted" style="margin:0;font-size:13px;line-height:1.7">낱말을 적고 검색을 누르세요. 낱말을 띄어 여러 개 적으면 모두 들어 있는 절을 찾습니다.</p>';
+    const words = bs.q.split(/\s+/).filter(Boolean), rx = new RegExp('(' + words.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
+    const hl = t => esc(t).replace(rx, '<mark style="background:rgba(198,230,163,.38);color:inherit;border-radius:3px;padding:0 1px">$1</mark>');
+    const head = `<p style="margin:0;font-size:14px"><b style="color:var(--accent)">'${esc(bs.q)}'</b> · 모두 ${bs.res.length.toLocaleString()}절${bs.failed ? ` <span class="muted">(불러오지 못한 책 ${bs.failed}개는 빠졌습니다)</span>` : ''}</p>`;
+    if (!bs.res.length) return head + '<p class="muted" style="margin:0;font-size:14px">찾은 절이 없습니다. 찾을 곳이나 낱말을 바꿔 보세요.</p>';
+    return head + bs.res.slice(0, bs.shown).map(r => `<button data-bshit="${r.b.code}:${r.c}:${r.v}" style="display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(238,244,234,.12);background:var(--surface);color:var(--text);text-align:left">
+        <span style="font-size:13px;font-weight:700;color:var(--accent)">${esc(r.b.name)} ${r.c}:${r.v}</span>
+        ${r.krv ? `<span class="serif" style="font-size:15px;line-height:1.7">${hl(r.krv)}</span>` : ''}
+        ${r.easy ? `<span style="font-size:14px;line-height:1.7;color:var(--soft);padding-left:10px;border-left:3px solid #9FD07A">${hl(r.easy)}</span>` : ''}
+      </button>`).join('') + (bs.res.length > bs.shown ? `<button id="bsmore" class="btn btn-ghost" style="min-height:48px;font-size:14px">더 보기 (남은 ${(bs.res.length - bs.shown).toLocaleString()}절)</button>` : '');
+  }
+  function searchPaint() { const box = document.getElementById('bsres'); if (box) box.innerHTML = searchResults(); }
+  async function runSearch() {
+    const inp = document.getElementById('bsq'); if (inp) { bs.q = inp.value.trim().replace(/\s+/g, ' '); inp.blur(); }
+    const words = bs.q.split(' ').filter(Boolean);
+    if (bs.q.replace(/\s/g, '').length < 2) { toast('두 글자 이상 적어 주세요'); return; }
+    const books = searchBooks(), run = ++bs.run, need = [];
+    books.forEach(b => {
+      if (bs.ver !== 'easy' && !bibleCache[b.code]) need.push([b.code, `data/bible/krv/${b.code}.json`]);
+      if (bs.ver !== 'krv' && EASY_BOOKS.includes(b.code) && !bibleCache['easy:' + b.code]) need.push(['easy:' + b.code, `data/bible/easy/${b.code}.json`]);
+    });
+    bs.busy = true; bs.res = null; bs.failed = 0; bs.prog = need.length ? `0/${need.length}` : ''; searchPaint();
+    let next = 0, done = 0;
+    const worker = async () => {   // 여섯 개씩 나란히 받는다
+      while (next < need.length && bs.run === run) {
+        const [key, url] = need[next++];
+        try { const r = await fetch(url); if (!r.ok) throw 0; bibleCache[key] = await r.json(); } catch (e) { bs.failed++; }
+        done++; if (bs.run === run) { bs.prog = `${done}/${need.length}`; searchPaint(); }
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    if (bs.run !== run) return;   // 그 사이 다른 검색을 시작했다
+    const res = [];
+    for (const b of books) {
+      const k = bs.ver !== 'easy' ? bibleCache[b.code] : null, e = bs.ver !== 'krv' ? bibleCache['easy:' + b.code] : null;
+      for (let c = 0; c < b.n; c++) {
+        const kv = k ? k.chapters[c] || [] : [], ev = e ? e.chapters[c] || [] : [];
+        for (let v = 0, n = Math.max(kv.length, ev.length); v < n; v++) {
+          const hk = kv[v] && words.every(w => kv[v].includes(w)), he = ev[v] && words.every(w => ev[v].includes(w));
+          if (hk || he) res.push({ b, c: c + 1, v: v + 1, krv: hk ? kv[v] : '', easy: he ? ev[v] : '' });
+        }
+      }
+    }
+    bs.res = res; bs.busy = false; bs.shown = 100; searchPaint();
+  }
   function viewBible() {
     const { b, chap, view, nt, verse } = bibleSpot();
     const chip = (on, attrs, label) => `<button class="chip${on ? ' on' : ''}" ${attrs}>${label}</button>`;
     const head = (title, back) => `<div style="display:flex;align-items:center;gap:8px">
         ${back ? `<button ${back} aria-label="뒤로" style="width:44px;height:44px;flex-shrink:0;border-radius:22px;border:1px solid rgba(238,244,234,.14);background:none;display:flex;align-items:center;justify-content:center">${ico('back', '#EEF4EA', 18)}</button>` : ''}
-        <h1 style="font-size:22px;flex:1;min-width:0">${title}</h1><span class="muted" style="font-size:12px;flex-shrink:0">개역한글</span></div>`;
+        <h1 style="font-size:22px;flex:1;min-width:0">${title}</h1><span class="muted" style="font-size:12px;flex-shrink:0">개역한글</span>
+        ${view === 'search' ? '' : `<button data-bview="search" aria-label="성경 낱말 검색" style="width:44px;height:44px;flex-shrink:0;border-radius:22px;border:1px solid rgba(198,230,163,.5);background:none;display:flex;align-items:center;justify-content:center">${ico('search', '#C6E6A3', 20)}</button>`}</div>`;
     // 오른쪽: 같은 곳을 다른 번역으로 (대한성서공회 누리집)
     const others = `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center">
         <span class="muted" style="font-size:11px">다른 번역</span>
         ${VERSIONS.map(([v, n]) => `<a href="${bibleUrl(b.code, chap, v)}" target="_blank" rel="noopener" style="height:30px;padding:0 11px;border-radius:15px;border:1px solid rgba(198,230,163,.45);color:var(--accent);font-size:12px;display:flex;align-items:center">${n}</a>`).join('')}</div>`;
+    if (view === 'search') {
+      return `<main style="gap:14px">${head('성경 검색', `data-bview="${bs.from}"`)}
+        <div style="display:flex;gap:8px">
+          <input type="text" id="bsq" value="${esc(bs.q)}" placeholder="찾을 낱말 (예: 사랑, 믿음 소망)" autocomplete="off" enterkeyhint="search" aria-label="찾을 낱말" style="flex:1;min-width:0;padding:10px 14px;font-size:16px;font-family:var(--sans)">
+          <button id="bsgo" class="btn btn-primary" style="min-height:48px;padding:0 18px;font-size:15px;flex-shrink:0">검색</button>
+        </div>
+        <div class="chips" role="group" aria-label="찾을 곳">${[['all', '성경 전체'], ['ot', '구약'], ['nt', '신약'], ['book', b.name]].map(([v, n]) => chip(bs.scope === v, `data-bsscope="${v}" aria-pressed="${bs.scope === v}"`, n)).join('')}</div>
+        <div class="chips" role="group" aria-label="찾을 글">${[['both', '개역한글 + 오늘의 말로'], ['krv', '개역한글'], ['easy', '오늘의 말로']].map(([v, n]) => chip(bs.ver === v, `data-bsver="${v}" aria-pressed="${bs.ver === v}"`, n)).join('')}</div>
+        <div id="bsres" style="display:flex;flex-direction:column;gap:10px">${searchResults()}</div>
+      </main>${tabbar('bible')}`;
+    }
     if (view === 'books') {
       const list = nt ? BOOKS.slice(39) : BOOKS.slice(0, 39);
       return `<main style="gap:16px">${head('성경')}
@@ -293,6 +360,7 @@
       return krv;
     };
     return `<main style="gap:14px">${head(`${b.name} ${chap}장`, 'data-bview="chapters"')}
+      ${bs.res ? `<button data-bview="search" class="chip" style="align-self:flex-start;display:flex;align-items:center;gap:6px;border-color:rgba(198,230,163,.5);color:var(--accent)">${ico('back', '#C6E6A3', 14)}'${esc(bs.q)}' 검색 결과로</button>` : ''}
       ${others}
       ${hasEasy ? `<div class="chips" role="tablist" aria-label="보는 방식">${[['both', '함께 보기'], ['krv', '개역한글'], ['easy', '오늘의 말로']].map(([m, n]) => chip(m === mode, `data-bmode="${m}" role="tab" aria-selected="${m === mode}"`, n)).join('')}</div>
       ${mode !== 'krv' ? '<span class="muted" style="font-size:11px;margin-top:-6px">오늘의 말로 풀어 읽기 — 성경 번역이 아니라, 개역한글을 오늘의 말로 풀어 이해를 돕는 글이에요.</span>' : ''}` : ''}
@@ -668,6 +736,23 @@
   }
 
   document.addEventListener('click', e => {
+    const sb = e.target.closest('#bsgo,#bsmore,[data-bsscope],[data-bsver],[data-bshit]');
+    if (sb) {   // 성경 검색
+      if (sb.id === 'bsgo') { runSearch(); return; }
+      if (sb.id === 'bsmore') { bs.shown += 100; searchPaint(); return; }
+      if (sb.dataset.bshit) {   // 찾은 절로 가기: 그 장을 열고 그 절을 고른 상태로 보여 준다
+        const [code, c, v] = sb.dataset.bshit.split(':');
+        setBible({ book: code, chap: Number(c), view: 'read', verse: 0, nt: BOOKS.findIndex(x => x.code === code) >= 39 }); route();
+        const open = () => { const pv = document.getElementById('v' + v); if (!pv) return false; copySel = Number(v); copyPaint(); pv.scrollIntoView({ block: 'center' }); return true; };
+        if (!open()) { let n = 0; const t = setInterval(() => { if (open() || ++n > 40) clearInterval(t); }, 150); }   // 그 책을 아직 불러오는 중이면 잠깐 기다린다
+        return;
+      }
+      const q = document.getElementById('bsq'); if (q) bs.q = q.value.trim();
+      if (sb.dataset.bsscope) bs.scope = sb.dataset.bsscope; else bs.ver = sb.dataset.bsver;
+      bs.res = null; bs.run++; bs.busy = false; route();
+      if (bs.q.replace(/\s/g, '').length >= 2) runSearch();   // 찾을 곳·글을 바꾸면 바로 다시 찾는다
+      return;
+    }
     const rb = e.target.closest('[data-rec],[data-recedit],[data-recsave]');
     if (rb) {   // 기록 목록: 바를 누르면 펼치고 접는다 · 수정 · 저장 (화면 전체를 새로 그리지 않아 자리가 그대로다)
       if (rb.dataset.rec !== undefined) { const i = Number(rb.dataset.rec); recOpen = recOpen === i ? -1 : i; recEdit = false; }
@@ -728,6 +813,7 @@
       if (d.bnt) setBible({ nt: d.bnt === '1' });
       if (d.bbook) setBible({ book: d.bbook, chap: 1, view: 'chapters', verse: 0 });
       if (d.bchap) setBible({ chap: Number(d.bchap), view: 'read', verse: 0 });
+      if (d.bview === 'search') { const cur = bibleSpot().view; if (cur !== 'search') bs.from = cur; }
       if (d.bview) setBible({ view: d.bview, nt: BOOKS.indexOf(bibleSpot().b) >= 39 });
       if (d.bmove) {   // 앞 장 · 다음 장 (책 끝에서는 다음 책으로 넘어간다)
         const { b, chap } = bibleSpot(), i = BOOKS.indexOf(b);
@@ -799,6 +885,7 @@
       toast(share === 'me' ? '저장되었습니다!' : share === 'church' ? '우리 교회에게 나눴습니다' : '모두에게 나눴습니다'); route();
     }
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bsq') { e.preventDefault(); runSearch(); } });   // 자판의 '검색'·엔터로도 찾는다
   window.addEventListener('hashchange', route);
 
   const bust = '?d=' + todayKey();

@@ -74,8 +74,10 @@ textarea{min-height:150px;resize:vertical}
 .gsave.undo{border-color:#F6E9BC;color:#1F3B2D;background:radial-gradient(125% 62% at 50% -14%,rgba(255,255,255,.35) 0 59%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#F3E2A6 0%,#DDBF73 55%,#C9A655 100%)}
 /* 알림 글(토스트)은 눌림을 가로채지 않는다 — 그 밑에 있는 단추가 그대로 눌린다 */
 .toast{pointer-events:none}
-/* 성경 본문: 고른 절·읽는 절은 칸을 두르지 않고 글자색만 조금 진하게 */
-article p.vsel,article p.vsel span,article p.vread,article p.vread span{color:#04110A!important;-webkit-text-stroke:.2px currentColor}
+/* 성경 본문: 음성으로 읽는 절은 칸을 두르지 않고 글자색만 조금 진하게 */
+article p.vread,article p.vread span{color:#04110A!important;-webkit-text-stroke:.2px currentColor}
+/* 고른 절(누른 절·검색에서 찾아온 절)은 연두색 바탕 — 줄이 밀리지 않게 그림자로 바탕을 넓힌다 */
+article p.vsel{background:#D3EBB0;border-radius:6px;box-shadow:0 0 0 6px #D3EBB0}
 /* 수레바퀴(기록) 화면 글씨: 정해 주신 크기(제목 28 · 쓰는 칸 17 · 종류 14 · 이름표 14 · 저장 18)에서 1/5 키움 — .recbig 은 이 화면에만 붙는다 */
 .recbig{font-size:20px}
 .recbig .eyebrow{font-size:16px}
