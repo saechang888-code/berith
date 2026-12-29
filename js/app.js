@@ -26,6 +26,7 @@
     play: '<path d="M8 5v14l11-7z"/>', pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
     heart: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
     check: '<path d="M5 12l5 5 9-10"/>',
+    gift: '<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 10h18M12 10v10M12 10c-2.6 0-4.6-.9-4.6-2.9 0-2.6 3.2-2.8 4.6 2.9zm0 0c2.6 0 4.6-.9 4.6-2.9 0-2.6-3.2-2.8-4.6 2.9z"/>',
     wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.64 5.64l4.8 4.8M13.56 13.56l4.8 4.8M18.36 5.64l-4.8 4.8M10.44 13.56l-4.8 4.8"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -37,7 +38,7 @@
 
   function tabbar(on) {
     // 수레바퀴 = 묵상·기도·감사·간증·전도·암송 기록 화면 (예전의 '말씀'·'기록' 자리를 하나로 합침)
-    const t = [['home', '홈', 'home'], ['bible', '성경', 'bible'], ['record', '수레바퀴', 'wheel'], ['calendar', '일정', 'cal'], ['church', '교회', 'church']];
+    const t = [['home', '홈', 'home'], ['bible', '성경', 'bible'], ['record', '수레바퀴', 'wheel'], ['calendar', '일정', 'cal'], ['church', '교회+', 'church']];
     return `<nav class="tabbar" aria-label="주 메뉴">${t.map(([r, n, i]) =>
       `<a href="#/${r}" class="${on === r ? 'on' : ''}"${on === r ? ' aria-current="page"' : ''}>${ico(i)}${n}</a>`).join('')}</nav>`;
   }
@@ -550,10 +551,17 @@
     </main>${tabbar('calendar')}`;
   }
 
+  // '교회+' 화면의 '그 외' 메뉴 — 여기에 한 줄씩 더하면 카드가 늘어난다 (누르면 그 앱·누리집이 따로 열린다)
+  const MORE = [
+    { name: '나눔마켓', desc: '우리 교회 나눔 · 교인끼리 물건과 재능을 돈 없이 나누는 곳', url: 'https://saechang888-code.github.io/nanum/', icon: 'gift' }
+  ];
   function viewChurches() {
     return `<main style="gap:22px">
       <div style="display:flex;flex-direction:column;gap:6px">
-        <span class="eyebrow">SEAM CHURCH</span><h1>새암교회</h1>
+        <span class="eyebrow">CHURCH · MORE</span><h1>교회와 그 외</h1>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:-10px">
+        <span class="serif" style="font-size:18px;font-weight:700;color:var(--accent)">교회</span>
         <span class="muted" style="font-size:13px">교회를 누르면 그 교회의 소식·설교·예배로 들어갑니다.</span>
       </div>
       ${D.churches.map((c, i) => `<a href="#/church/${c.id}" style="position:relative;height:200px;border-radius:22px;overflow:hidden;display:block">
@@ -566,6 +574,13 @@
           <span style="width:40px;height:40px;border-radius:20px;background:rgba(238,244,234,.16);display:flex;align-items:center;justify-content:center">${ico('arrow', '#EEF4EA', 18)}</span>
         </span></a>`).join('')}
       <a href="https://saechang888-code.github.io/seamchurch/location.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:25px;border:1px dashed rgba(198,230,163,.6);color:var(--accent);font-size:14px">우리 교회도 베리트와 함께하기 · 문의</a>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
+        <span class="serif" style="font-size:18px;font-weight:700;color:var(--accent)">그 외</span>
+        ${MORE.map(m => `<a href="${esc(m.url)}" target="_blank" rel="noopener" class="outline" style="display:flex;align-items:center;gap:14px;background:var(--surface)">
+          <span style="width:44px;height:44px;border-radius:22px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ico(m.icon, '#C6E6A3')}</span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700">${esc(m.name)}</span><span class="muted" style="font-size:12px;line-height:1.5">${esc(m.desc)}</span></span>
+          ${ico('ext', '#A9BBA5', 18)}</a>`).join('')}
+      </div>
     </main>${tabbar('church')}`;
   }
 
