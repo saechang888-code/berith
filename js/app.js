@@ -721,6 +721,7 @@
   }
 
   // ---------- 길 찾기 ----------
+  let lastTab = null;
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     if (!h && store.get('started', false)) { location.replace('#/home'); return; }
@@ -728,6 +729,9 @@
     const [a, b, c] = h.split('/');
     if (a === 'word') { location.replace('#/home'); return; }   // 예전 '말씀' 화면은 홈으로 옮겼다
     copySel = 0;   // 화면을 새로 그리면 고른 절은 풀린다
+    // 성경 탭에 새로 들어오면(다른 탭에서 오거나 앱을 다시 열면) 검색 화면이 아니라 성경 본문부터 보여 준다
+    if (a === 'bible' && lastTab !== 'bible' && store.get('bible', {}).view === 'search') setBible({ view: 'read' });
+    lastTab = a;
     if (a === 'bible' && b) { setBible({ book: b, chap: Number(c) || 1, view: 'read', verse: 0 }); history.replaceState(null, '', '#/bible'); }   // #/bible/jhn/3 처럼 바로 열기
     $app.innerHTML = !a || a === 'start' ? viewStart() : a === 'login' ? viewLogin() : a === 'record' ? viewRecord() : a === 'calendar' ? viewCalendar() : a === 'bible' ? viewBible()
       : a === 'church' ? (b ? viewChurch(b) : viewChurches()) : viewHome();
