@@ -197,7 +197,7 @@
       <div style="display:flex;flex-direction:column;gap:8px">
         <span class="lab">나누면서 저장</span>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
-          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:60px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:19px;font-weight:700">${n}<span style="font-size:14px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
+          ${SHARE.slice(1).map(([v, n, d]) => `<button data-save="${v}" style="min-height:52px;border-radius:16px;border:1px solid rgba(198,230,163,.45);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;font-weight:600">${n}<span style="font-size:12px;font-weight:400;opacity:.8">${d}</span></button>`).join('')}
         </div>
       </div>
       ${recChecks()}
