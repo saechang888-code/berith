@@ -105,9 +105,9 @@
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <span style="font-size:13px;font-weight:700;color:var(--accent)">오늘 읽을 말씀 · 새번역</span>
-        ${dayItems(t).map(({ b, c }) => `<a class="chap" href="${bibleUrl(b.code, c)}" target="_blank" rel="noopener" style="background:var(--surface);border-color:rgba(238,244,234,.12);color:var(--text)">${esc(b.name)} ${c}${b.code === 'psa' ? '편' : '장'} <span style="display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;color:var(--muted)">읽기 ${ico('ext', '#A9BBA5', 16)}</span></a>`).join('')}
-        <span class="muted" style="font-size:12px;line-height:1.6">새번역 본문은 대한성서공회 누리집에서 열립니다. 사용 허락을 받으면 앱 안에서 바로 읽도록 바꿉니다.</span>
+        <span style="font-size:13px;font-weight:700;color:var(--accent)">오늘 읽을 말씀 · 개역한글</span>
+        ${dayItems(t).map(({ b, c }) => `<a class="chap" href="#/bible/${b.code}/${c}" style="background:var(--surface);border-color:rgba(238,244,234,.12);color:var(--text)">${esc(b.name)} ${c}${b.code === 'psa' ? '편' : '장'} <span style="display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;color:var(--muted)">읽기 ${ico('next', '#A9BBA5', 16)}</span></a>`).join('')}
+        <span class="muted" style="font-size:12px;line-height:1.6">누르면 앱 안의 성경(개역한글)에서 그 장이 바로 열립니다.</span>
       </div>` : `<div class="card muted">오늘의 말씀을 불러오는 중입니다…</div>`}
       ${t ? `<div class="card" style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">일 년 성경 통독</span><b>${t.day} / 365</b></div>
