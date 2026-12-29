@@ -179,8 +179,8 @@
         <h1>나의 베리트</h1>
         <span class="muted" style="font-size:17px;line-height:1.6">오늘 말씀 앞에서 받은 마음을 기록해 보세요.</span>
       </div>
-      <div role="tablist" aria-label="기록 종류" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:16px;background:var(--surface)">
-        ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:46px;border:0;border-radius:11px;font-size:17px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
+      <div role="tablist" aria-label="기록 종류" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px">
+        ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:50px;border-radius:14px;font-size:17px;${x === type ? 'border:1px solid var(--accent);background:var(--accent);color:var(--bg);font-weight:700' : 'border:1px solid rgba(238,244,234,.22);background:var(--surface);color:var(--text)'}">${x}</button>`).join('')}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="verse">제목</label>
         <input type="text" autocomplete="off" id="verse" style="padding:8px 14px;font-size:18px;line-height:1.6"></div>
