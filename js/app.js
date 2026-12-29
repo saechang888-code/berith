@@ -138,8 +138,8 @@
         </button>
         ${open ? `<div style="display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px">
           <span class="muted" style="font-size:14px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
-          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:18px;line-height:1.6;background:var(--bg)">
-            <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="recnote">내용</label><textarea id="recnote" style="min-height:200px;background:var(--bg)">${esc(r.note)}</textarea>`
+          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" autocomplete="off" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:18px;line-height:1.6;background:var(--bg)">
+            <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="recnote">내용</label><textarea autocomplete="off" id="recnote" style="min-height:200px;background:var(--bg)">${esc(r.note)}</textarea>`
             : `<span class="serif" style="font-size:19px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button data-recedit class="chip gchip${recEdit ? ' on' : ''}" aria-pressed="${recEdit}" style="height:44px">수정</button>
@@ -183,10 +183,10 @@
         ${TYPES.map(x => `<button role="tab" aria-selected="${x === type}" data-type="${x}" style="height:46px;border:0;border-radius:11px;font-size:17px;${x === type ? 'background:var(--accent);color:var(--bg);font-weight:700' : 'background:none;color:var(--muted)'}">${x}</button>`).join('')}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="verse">제목</label>
-        <input type="text" id="verse" style="padding:8px 14px;font-size:18px;line-height:1.6"></div>
+        <input type="text" autocomplete="off" id="verse" style="padding:8px 14px;font-size:18px;line-height:1.6"></div>
       <div style="display:flex;flex-direction:column;gap:8px"><label class="lab" for="note">${NOTE_LABEL[type] || '하나님이 주신 말씀'}</label>
         <div style="position:relative;margin:0 -16px">
-          <textarea id="note" style="min-height:max(260px,46vh);padding:14px 16px 84px;resize:none"${NOTE_HINT[type] ? ` placeholder="${NOTE_HINT[type]}"` : ''}></textarea>
+          <textarea autocomplete="off" id="note" style="min-height:max(260px,46vh);padding:14px 16px 84px;resize:none"${NOTE_HINT[type] ? ` placeholder="${NOTE_HINT[type]}"` : ''}></textarea>
           <button data-save="me" class="gsave" aria-label="저장" style="position:absolute;right:12px;bottom:14px;width:66px;height:66px;border-radius:33px;border-width:2.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:22px;font-weight:800;line-height:1.15">저장</span><span style="font-size:12px;font-weight:700;line-height:1.1">Save</span></button>
         </div></div>
       <span id="savenote" class="muted" style="font-size:16px;margin-top:-14px;text-align:center">저장한 글은 나만 볼 수 있습니다.</span>
@@ -469,9 +469,9 @@
   function evFields(pre, e) {   // 제목 → 내용 → 시간 차례로 적는다 (pre: 'ev' 새 일정, 'ed' 고치기)
     const box = 'border-radius:12px;border:1px solid rgba(238,244,234,.14);background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6';
     return `<label class="lab" for="${pre}title">제목</label>
-          <input type="text" id="${pre}title" value="${e ? esc(evTitle(e)) : ''}" placeholder="일정 제목" style="${box};padding:10px 14px">
+          <input type="text" autocomplete="off" id="${pre}title" value="${e ? esc(evTitle(e)) : ''}" placeholder="일정 제목" style="${box};padding:10px 14px">
           <label class="lab" for="${pre}text">내용</label>
-          <textarea id="${pre}text" placeholder="내용" style="${box};min-height:92px;padding:10px 14px">${e ? esc(evBody(e)) : ''}</textarea>
+          <textarea autocomplete="off" id="${pre}text" placeholder="내용" style="${box};min-height:92px;padding:10px 14px">${e ? esc(evBody(e)) : ''}</textarea>
           <label class="lab" for="${pre}time">시간</label>
           <input type="time" id="${pre}time" value="${e ? esc(e.time || '') : ''}" style="${box};height:46px;width:160px;padding:0 12px;color-scheme:dark">`;
   }
