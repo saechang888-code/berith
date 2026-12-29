@@ -431,28 +431,36 @@
   function fabIco() {   // 금색으로 채운 ▶ · ⏸
     return `<svg width="26" height="26" viewBox="0 0 24 24" fill="#E8D28A" aria-hidden="true">${tts.on ? '<rect x="5.5" y="4.5" width="4.6" height="15" rx="1.2"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.2"/>' : '<path d="M8.2 4.6c-.8-.5-1.7 0-1.7.9v13c0 .9.9 1.4 1.7.9l10.4-6.5c.7-.4.7-1.4 0-1.8z"/>'}</svg>`;
   }
-  // ---------- 한 절 복사: 본문의 절을 누르면 그 절에 금색 테두리가 생기고 왼쪽 아래에 동그란 '복사' 단추가 뜬다 ----------
-  let copySel = 0;   // 고른 절 (없으면 0)
+  // ---------- 절 복사: 본문의 절을 누르는 대로 연두색이 되고(여러 절 가능) 왼쪽 아래 동그란 '복사' 단추로 한꺼번에 복사한다 ----------
+  let copySel = [];   // 고른 절들 (누른 차례와 상관없이 절 번호 순서로 둔다)
+  const copyToggle = n => { copySel = copySel.includes(n) ? copySel.filter(x => x !== n) : copySel.concat(n).sort((a, b) => a - b); };
+  function copyRef() {   // 16,17,18,20 → '16-18, 20'
+    const out = []; let a = null, z = null;
+    copySel.concat(NaN).forEach(n => { if (a !== null && n === z + 1) { z = n; return; } if (a !== null) out.push(a === z ? '' + a : a + '-' + z); a = z = n; });
+    return out.join(', ');
+  }
   function copyFab() {
     return `<button id="vcopy" class="gfab" aria-label="고른 절 복사" style="position:fixed;z-index:6;left:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:33px;display:none;flex-direction:column;align-items:center;justify-content:center;color:#E8D28A"><span style="font-size:18px;font-weight:800;line-height:1.15">복사</span><span style="font-size:10px;font-weight:700;line-height:1.1">Copy</span></button>`;
   }
   function copyPaint() {
-    document.querySelectorAll('article p[id]').forEach(p => p.classList.toggle('vsel', !!copySel && p.id === 'v' + copySel));   // 고른 절은 글자색만 조금 진하게
-    const b = document.getElementById('vcopy'); if (b) b.style.display = copySel ? 'flex' : 'none';
+    document.querySelectorAll('article p[id]').forEach(p => p.classList.toggle('vsel', copySel.includes(Number(p.id.slice(1)))));   // 고른 절은 글자색만 조금 진하게
+    const b = document.getElementById('vcopy'); if (b) b.style.display = copySel.length ? 'flex' : 'none';
   }
   function copyText() {   // 지금 보는 방식대로: 개역한글 / 오늘의 말로 / 둘 다
     const { b, chap } = bibleSpot(), data = bibleCache[b.code], ezData = bibleCache['easy:' + b.code];
     const mode = EASY_BOOKS.includes(b.code) ? store.get('bmode', 'both') : 'krv';
-    const t = data ? (data.chapters[chap - 1] || [])[copySel - 1] || '' : '', e = mode !== 'krv' && ezData ? (ezData.chapters[chap - 1] || [])[copySel - 1] || '' : '';
-    const ref = `${b.name} ${chap}:${copySel}`;
-    if (mode === 'easy' && e) return `${e}\n— ${ref} (오늘의 말로)`;
-    if (mode === 'both' && e) return `${t}\n${e}\n— ${ref} (개역한글 · 오늘의 말로)`;
-    return t ? `${t}\n— ${ref} (개역한글)` : '';
+    const many = copySel.length > 1, kind = mode === 'easy' ? '오늘의 말로' : mode === 'both' ? '개역한글 · 오늘의 말로' : '개역한글';
+    const parts = copySel.map(n => {
+      const t = data ? (data.chapters[chap - 1] || [])[n - 1] || '' : '', e = mode !== 'krv' && ezData ? (ezData.chapters[chap - 1] || [])[n - 1] || '' : '';
+      const body = mode === 'easy' && e ? e : mode === 'both' && e ? `${t}\n${e}` : t;
+      return body ? (many ? `${n} ${body}` : body) : '';
+    }).filter(Boolean);
+    return parts.length ? `${parts.join(mode === 'both' && many ? '\n\n' : '\n')}\n— ${b.name} ${chap}:${copyRef()} (${kind})` : '';
   }
   function copyVerse() {
-    const text = copyText(), n = copySel;
+    const text = copyText(), n = copySel.length > 1 ? `${copySel.length}개 절` : `${copySel[0]}절`;
     if (!text) return;
-    const done = () => { toast(`${n}절을 복사했습니다`); copySel = 0; copyPaint(); };
+    const done = () => { toast(`${n}을 복사했습니다`); copySel = []; copyPaint(); };
     const old = () => {   // 예전 방식 (클립보드 기능이 막혀 있을 때)
       const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
       document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
@@ -728,7 +736,7 @@
     document.body.classList.remove('paper');
     const [a, b, c] = h.split('/');
     if (a === 'word') { location.replace('#/home'); return; }   // 예전 '말씀' 화면은 홈으로 옮겼다
-    copySel = 0;   // 화면을 새로 그리면 고른 절은 풀린다
+    copySel = [];   // 화면을 새로 그리면 고른 절은 풀린다
     // 성경 탭에 새로 들어오면(다른 탭에서 오거나 앱을 다시 열면) 검색 화면이 아니라 성경 본문부터 보여 준다
     if (a === 'bible' && lastTab !== 'bible' && store.get('bible', {}).view === 'search') setBible({ view: 'read' });
     lastTab = a;
@@ -748,7 +756,7 @@
       if (sb.dataset.bshit) {   // 찾은 절로 가기: 그 장을 열고 그 절을 고른 상태로 보여 준다
         const [code, c, v] = sb.dataset.bshit.split(':');
         setBible({ book: code, chap: Number(c), view: 'read', verse: 0, nt: BOOKS.findIndex(x => x.code === code) >= 39 }); route();
-        const open = () => { const pv = document.getElementById('v' + v); if (!pv) return false; copySel = Number(v); copyPaint(); pv.scrollIntoView({ block: 'center' }); return true; };
+        const open = () => { const pv = document.getElementById('v' + v); if (!pv) return false; copySel = [Number(v)]; copyPaint(); pv.scrollIntoView({ block: 'center' }); return true; };
         if (!open()) { let n = 0; const t = setInterval(() => { if (open() || ++n > 40) clearInterval(t); }, 150); }   // 그 책을 아직 불러오는 중이면 잠깐 기다린다
         return;
       }
@@ -779,8 +787,9 @@
     const pv = e.target.closest('article p[id^="v"]');
     if (pv) {   // 본문의 절을 누르면 그 절을 고른다(복사 단추가 뜬다). 읽는 중이면 그 절부터 이어 읽고, 아니면 ▶의 시작 자리가 된다.
       const n = Number(pv.id.slice(1));
-      if (tts.on) { ttsStart(true, n); copySel = n; }
-      else { copySel = copySel === n ? 0 : n; if (synth && copySel) store.set('ttsPos', { k: ttsSource().ck, n }); }
+      copyToggle(n);   // 누르는 절마다 연두색이 되고, 다시 누르면 풀린다
+      if (tts.on) ttsStart(true, n);
+      else if (synth && copySel.includes(n)) store.set('ttsPos', { k: ttsSource().ck, n });
       copyPaint(); return;
     }
     const rel = e.target.closest('[data-ttsrep]');
