@@ -602,15 +602,15 @@
           // 누른 일정: 그 자리에서 바로 고친다 (제목 · 내용 · 시간)
           ? `<div style="display:flex;flex-direction:column;gap:8px;margin:0 -10px;padding:12px 10px;border-radius:14px;background:rgba(198,230,163,.12)">
               ${evFields('ed', e)}
-              <div style="display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px;margin-top:4px">
-                <button id="edsave" class="btn btn-primary" style="min-height:44px;font-size:14px;padding:0 8px;white-space:nowrap">고친 내용 저장</button>
-                <button data-evdel="${e.id}" class="btn btn-ghost" style="min-height:44px;font-size:14px;padding:0 8px;white-space:nowrap">지우기</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px">
+                <button id="edsave" class="btn btn-primary" style="min-height:44px;font-size:14px;padding:0 8px;white-space:nowrap">수정</button>
+                <button data-evdel="${e.id}" class="btn btn-ghost" style="min-height:44px;font-size:14px;padding:0 8px;white-space:nowrap">삭제</button>
                 <button data-evcancel="1" class="btn btn-ghost" style="min-height:44px;font-size:14px;padding:0 8px;white-space:nowrap">닫기</button>
               </div></div>`
           : `<button data-evedit="${e.id}" aria-label="${esc(evTitle(e))} 일정 열기" style="display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;border:0;background:none;color:var(--text);text-align:left;width:100%">
               <span class="serif" style="width:52px;flex-shrink:0;color:var(--accent);font-weight:600;font-size:15px">${esc(e.time || '종일')}</span>
               <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">${esc(evTitle(e))}</span>${evBody(e) ? `<span class="muted" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(evBody(e).split('\n')[0])}</span>` : ''}</span>${ico('next', '#A9BBA5', 16)}</button>`).join('')}
-        ${selEv.length ? '<span class="muted" style="font-size:11px;margin-top:-6px">일정을 누르면 고치거나 지울 수 있습니다</span>' : '<span class="muted" style="font-size:13px">적어 둔 일정이 없습니다.</span>'}
+        ${selEv.length ? '<span class="muted" style="font-size:11px;margin-top:-6px">일정을 누르면 수정하거나 삭제할 수 있습니다</span>' : '<span class="muted" style="font-size:13px">적어 둔 일정이 없습니다.</span>'}
         <div id="evform" style="display:flex;flex-direction:column;gap:8px">
           <span class="serif" style="font-size:15px;font-weight:700;color:var(--accent)">새 일정</span>
           ${evFields('ev', null)}
@@ -852,12 +852,12 @@
         const title = document.getElementById('edtitle').value.trim();
         if (!title) { toast('일정 제목을 적어 주세요'); return; }
         const found = (ev[sel] || []).find(x => x.id === store.get('evEdit', null));
-        if (found) { found.time = document.getElementById('edtime').value; found.title = title; found.text = document.getElementById('edtext').value.trim(); toast('일정을 고쳤습니다'); }
+        if (found) { found.time = document.getElementById('edtime').value; found.title = title; found.text = document.getElementById('edtext').value.trim(); toast('일정을 수정했습니다'); }
         store.set('evEdit', null);
       } else {
         ev[sel] = (ev[sel] || []).filter(x => x.id !== el.dataset.evdel);
         if (!ev[sel].length) delete ev[sel];
-        store.set('evEdit', null); toast('일정을 지웠습니다');
+        store.set('evEdit', null); toast('일정을 삭제했습니다');
       }
       store.set('events', ev); route(); return;
     }
