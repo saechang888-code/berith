@@ -141,12 +141,12 @@
         </button>
         ${open ? `<div style="display:flex;flex-direction:column;gap:10px;padding:4px 12px 12px">
           <span class="muted" style="font-size:14px">${esc(r.date)}${r.range ? ' · ' + esc(r.range) : ''} · ${esc(SHARE_NAME[r.share || 'me'])}</span>
-          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" autocomplete="off" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 14px;font-size:18px;line-height:1.6;background:var(--bg)">
-            <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="recnote">내용</label><textarea autocomplete="off" id="recnote" style="min-height:200px;background:var(--bg)">${esc(r.note)}</textarea>`
-            : `<span class="serif" style="font-size:19px;line-height:1.8;white-space:pre-wrap">${esc(r.note)}</span>`}
+          ${recEdit ? `<label style="position:absolute;width:1px;height:1px;overflow:hidden" for="rectitle">제목</label><input type="text" autocomplete="off" id="rectitle" value="${esc(r.verse || '')}" placeholder="제목" style="padding:8px 12px;font-size:14px;line-height:1.6;background:var(--bg)">
+            <label style="position:absolute;width:1px;height:1px;overflow:hidden" for="recnote">내용</label><textarea autocomplete="off" id="recnote" style="min-height:200px;font-size:14px;background:var(--bg)">${esc(r.note)}</textarea>`
+            : `<span id="recbody" style="font-size:14px;line-height:1.75;white-space:pre-wrap">${esc(r.note)}</span>`}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button data-recedit class="chip gchip${recEdit ? ' on' : ''}" aria-pressed="${recEdit}" style="height:44px">수정</button>
-            <button data-recsave class="chip gchip" style="height:44px">저장</button>
+            <button data-recedit class="chip gchip${recEdit ? ' on' : ''}" aria-pressed="${recEdit}" style="height:36px;font-size:14px">수정</button>
+            <button data-recsave class="chip gchip" style="height:36px;font-size:14px">저장</button>
           </div>
         </div>` : ''}
       </div>`;
