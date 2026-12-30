@@ -473,7 +473,22 @@
     return `<button id="ttsfab" aria-label="${tts.on ? '일시정지' : '말씀 듣기'}" style="position:fixed;z-index:6;right:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:29px;display:flex;align-items:center;justify-content:center" class="gfab">${fabIco()}</button>`;
   }
   function ttsLabel() { return '읽어주기'; }   // 위쪽 '읽어주기'는 펼친 장을 처음부터 읽는다. 이어 읽기·일시정지는 떠 있는 ▶·⏸ 단추가 맡는다.
+  // 읽어 주는 동안에는 화면이 저절로 꺼지지 않게 붙들어 둔다 (화면이 꺼지면 휴대폰이 음성을 끊기 때문). 멈추면 놓아준다.
+  let wake = null, wakeBusy = false;
+  function wakeSync() {
+    if (!('wakeLock' in navigator)) return;
+    if (tts.on && !wake && !wakeBusy && document.visibilityState === 'visible') {
+      wakeBusy = true;
+      navigator.wakeLock.request('screen').then(w => { wakeBusy = false; wake = w; w.addEventListener('release', () => { if (wake === w) wake = null; }); if (!tts.on) wakeSync(); }, () => { wakeBusy = false; });
+    } else if (!tts.on && wake) { const w = wake; wake = null; w.release().catch(() => {}); }
+  }
+  document.addEventListener('visibilitychange', () => {   // 화면을 다시 켰을 때: 다시 붙들고, 읽다가 끊겼으면 그 절부터 이어 읽는다
+    if (document.visibilityState !== 'visible' || !tts.on) return;
+    wakeSync();
+    setTimeout(() => { if (tts.on && synth && !synth.speaking && !synth.pending) { tts.run++; synth.cancel(); ttsNext(); } }, 600);
+  });
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
+    wakeSync();
     const btn = document.getElementById('ttsbtn');   // 읽는 동안에만 켜진 색
     if (btn) { btn.classList.toggle('on', tts.on); btn.setAttribute('aria-pressed', tts.on); }
     const fab = document.getElementById('ttsfab');
