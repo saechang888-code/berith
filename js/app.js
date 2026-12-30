@@ -487,8 +487,35 @@
     wakeSync();
     setTimeout(() => { if (tts.on && synth && !synth.speaking && !synth.pending) { tts.run++; synth.cancel(); ttsNext(); } }, 600);
   });
+  // 화면이 꺼져도 이어 읽기: 읽는 동안 들리지 않는 소리를 함께 틀어, 휴대폰이 앱을 '소리 재생 중'으로 보고 재우지 않게 한다.
+  // 잠금 화면·알림창에 재생/멈춤 단추도 생긴다. (휴대폰에 따라 듣지 않을 수 있어 화면 켜 두기도 함께 쓴다)
+  let bg = null;
+  function bgAudio() {
+    if (bg) return bg;
+    const rate = 8000, n = rate * 2, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(6 * Math.sin(2 * Math.PI * 20 * i / rate)), true);   // 귀에 들리지 않을 만큼 작은 낮은 소리
+    bg = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))); bg.loop = true;
+    return bg;
+  }
+  function bgSync() {
+    try {
+      if (tts.on) {
+        const a = bgAudio(); if (a.paused) { const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }
+        if ('mediaSession' in navigator) {
+          const [code, c] = tts.key.split(':'), bk = BOOKS.find(x => x.code === code);
+          if (bk && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: `${bk.name} ${c}${code === 'psa' ? '편' : '장'}`, artist: '베리트365 성경 읽어 주기' });
+          navigator.mediaSession.playbackState = 'playing';
+          navigator.mediaSession.setActionHandler('pause', () => ttsStop());
+          navigator.mediaSession.setActionHandler('play', () => ttsStart(true));
+        }
+      } else if (bg && !bg.paused) { bg.pause(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; }
+    } catch (e) {}
+  }
   function ttsPaint() {   // 화면을 새로 그리지 않고 단추와 읽는 절 표시만 고친다
     wakeSync();
+    bgSync();
     const btn = document.getElementById('ttsbtn');   // 읽는 동안에만 켜진 색
     if (btn) { btn.classList.toggle('on', tts.on); btn.setAttribute('aria-pressed', tts.on); }
     const fab = document.getElementById('ttsfab');
