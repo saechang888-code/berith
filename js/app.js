@@ -26,6 +26,7 @@
     play: '<path d="M8 5v14l11-7z"/>', pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
     heart: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
     check: '<path d="M5 12l5 5 9-10"/>',
+    food: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 7h3v11"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     gift: '<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 10h18M12 10v10M12 10c-2.6 0-4.6-.9-4.6-2.9 0-2.6 3.2-2.8 4.6 2.9zm0 0c2.6 0 4.6-.9 4.6-2.9 0-2.6-3.2-2.8-4.6 2.9z"/>',
     wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.64 5.64l4.8 4.8M13.56 13.56l4.8 4.8M18.36 5.64l-4.8 4.8M10.44 13.56l-4.8 4.8"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
@@ -672,7 +673,10 @@
 
   // '교회+' 화면의 '그 외' 메뉴 — 여기에 한 줄씩 더하면 카드가 늘어난다 (누르면 그 앱·누리집이 따로 열린다)
   const MORE = [
-    { name: '나눔마켓', desc: '우리 교회 나눔 · 교인끼리 물건과 재능을 돈 없이 나누는 곳', url: 'https://saechang888-code.github.io/nanum/', icon: 'gift' }
+    { name: '나눔마켓', desc: '우리 교회 나눔 · 교인끼리 물건과 재능을 돈 없이 나누는 곳', url: 'https://saechang888-code.github.io/nanum/', icon: 'gift' },
+    { name: '나의 홈페이지', desc: '독서주특기 · 설교 예화, 독후감, 시', url: 'https://saechang888-code.github.io/', icon: 'home' },
+    { name: '세아기', desc: '세상에서 가장 아름다운 이야기', url: 'https://claude.ai/artifact/QFhCAhgkE7TKPpDNuugHid', icon: 'book' },
+    { name: '엄맛집', desc: '용인 맛집 · 엄선한 음식점 안내', url: 'https://claude.ai/artifact/3WmKWgQ32US3zPKJMbA2zW', icon: 'food' }
   ];
   function viewChurches() {
     return `<main style="gap:22px">
