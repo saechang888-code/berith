@@ -12,7 +12,7 @@
     set(k, v) { try { localStorage.setItem('berith.' + k, JSON.stringify(v)); } catch (e) { /* 사생활 보호 창 등 */ } }
   };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
+  function toast(msg, ms = 1800) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), ms); }
   function todayKey() { const d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }  // 한국 날짜
   function dateLabel(iso) { const d = new Date(iso + 'T00:00:00+09:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; }
 
@@ -384,6 +384,29 @@
   // 자동 읽기(기본 꺼짐)를 켜 두면 성경 장을 열 때마다 바로 읽기 시작한다.
   const synth = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
   const tts = { on: false, q: [], i: 0, key: '', autoKey: '', run: 0, u: null, pair: null };
+  // 목소리: 기기에 한국어 남성 음성이 있으면 그것으로 (앞에 있는 이름일수록 먼저 고른다), 음을 조금 낮추고 천천히 읽어 중후하게 들리게 한다.
+  // 이름 출처: readium/speech json/ko.json — Edge InJoon·Hyunsu, 애플 Minsu, 안드로이드·크롬OS 'Google 한국어 3·4' (ko-kr-x-koc·kod)
+  // 한국어 Windows의 Edge는 이름을 한글로 보여 준다 ('Microsoft 인준 Online (Natural) - Korean (Korea)') — 한글 이름도 함께 찾는다
+  const MALE_KO = [/injoon|인준/i, /hyunsu|현수/i, /bongjin|gookmin|봉진|국민/i, /minsu|민수/i,/한국어 [34]\b|ko-kr-x-ko[cd]/i, /남성|\bmale\b/i];
+  const VOICE = { male: { pitch: 0.85, rate: 0.85 }, other: { pitch: 0.8, rate: 0.85 } };   // 남성 음성은 조금만, 다른 음성은 더 낮춘다
+  let koVoice = null, koVoiceTried = false;
+  function koMale() {   // 한국어 남성 음성 (없으면 null) · 목록이 아직 비어 있으면 다음에 다시 찾는다
+    const all = synth ? synth.getVoices() : [];
+    if (!all.length) return null;
+    koVoiceTried = true;
+    const ko = all.filter(v => /^ko([-_]|$)/i.test(v.lang || ''));
+    for (const re of MALE_KO) { const v = ko.find(x => re.test(`${x.name} ${x.voiceURI}`)); if (v) return v; }
+    return null;
+  }
+  if (synth) { koVoice = koMale(); if (synth.addEventListener) synth.addEventListener('voiceschanged', () => { koVoice = koMale(); }); }
+  function voiceTip() {   // 남성 음성이 없는 기기: 바꾸는 방법을 한 번만 알려 드린다
+    if (koVoice || !koVoiceTried || store.get('maleTip', false)) return;
+    store.set('maleTip', true);
+    const ua = navigator.userAgent || '';
+    toast(/Android/i.test(ua) ? '남자 목소리로 들으시려면: 휴대폰 설정 → 일반 → 글자 읽어주기 → 기본 엔진 옆 ⚙ 에서 한국어 남자 목소리를 들어 보고 골라 주세요'
+      : /iPhone|iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? '남자 목소리로 들으시려면: 설정 → 손쉬운 사용 에서 읽어 주는 목소리를 한국어 남자 목소리(민수)로 받아 주세요'
+      : '남자 목소리로 들으시려면 이 앱을 Edge 브라우저로 열어 주세요', 7000);
+  }
   function sinoNum(n) {   // 16 → 십육, 150 → 백오십 (장 수를 '열여섯'이 아니라 '십육'으로 읽게 한다)
     const d = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], h = Math.floor(n / 100), t = Math.floor(n % 100 / 10);
     return (h ? (h > 1 ? d[h] : '') + '백' : '') + (t ? (t > 1 ? d[t] : '') + '십' : '') + d[n % 10];
@@ -543,7 +566,11 @@
       return;
     }
     const run = tts.run, line = tts.q[tts.i], u = new SpeechSynthesisUtterance(line.text);
-    u.lang = 'ko-KR'; u.rate = 0.9;
+    u.lang = 'ko-KR';
+    if (!koVoiceTried) koVoice = koMale();
+    const vset = koVoice ? VOICE.male : VOICE.other;
+    if (koVoice) u.voice = koVoice;
+    u.pitch = vset.pitch; u.rate = vset.rate;
     u.onend = () => { if (tts.run !== run) return; tts.i++; ttsNext(); };
     u.onerror = e => {
       if (tts.run !== run || e.error === 'interrupted' || e.error === 'canceled') return;
@@ -565,6 +592,7 @@
     tts.run++; tts.on = true; tts.q = src.lines; tts.key = src.key;
     tts.i = fromVerse ? Math.max(0, src.lines.findIndex(l => l.n >= fromVerse)) : 0;
     ttsNext();
+    if (manual) voiceTip();
   }
   function ttsSync(onBible) {   // 화면이 바뀔 때마다: 다른 곳으로 가면 멈추고, 자동 읽기가 켜져 있으면 새 장을 읽기 시작한다
     if (!synth) return;
